@@ -1,0 +1,10 @@
+key.txt
+*.key
+.env
+.venv/
+__pycache__/
+*.pyc
+pakiet/
+work/
+pakiet.zip
+wyniki_mac.txt
