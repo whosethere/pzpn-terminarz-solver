@@ -18,6 +18,7 @@ OUT=wyniki_mac.txt
 
 echo "budowanie obrazu..." | tee -a $OUT
 t0=$(now)
+command -v caffeinate > /dev/null 2>&1 && caffeinate -i -w $$ &  # macOS: nie usypiaj komputera w trakcie testu
 docker build -q -t terminarz . > /dev/null || { echo "BŁĄD: obraz się nie zbudował" | tee -a $OUT; exit 1; }
 echo "obraz zbudowany w $(perl -e "printf '%.0f', $(now) - $t0") s; w środku: $(docker run --rm --entrypoint python terminarz -c 'import platform, ortools; print(platform.machine(), "ortools", ortools.__version__)')" | tee -a $OUT
 
@@ -37,6 +38,12 @@ for input in $(ls "$PKG"/tests/*/*.input.json | sort); do
     keep=0; for want in "$@"; do [ "$want" = "$kind" ] || [ "$want" = "$name" ] && keep=1; done
     [ $keep = 1 ] || continue
   fi
+  if ! docker info > /dev/null 2>&1; then
+    echo "PRZERWANE przed testem $name: Docker nie odpowiada (docker info zwraca błąd)." | tee -a $OUT
+    echo "Sprawdź, czy Docker Desktop działa i nie jest wstrzymany, a Mac nie zasnął; potem uruchom" | tee -a $OUT
+    echo "ponownie same brakujące testy, np.: ./test_mac.sh K3 K4 K5 K6 K7 K8 L1 L2 L4 L5 base" | tee -a $OUT
+    break
+  fi
   teams=$(perl -MJSON::PP -e 'local $/; print scalar @{decode_json(<STDIN>)->{teams}}' < "$input")
   case "$kind" in K3|K4|K23) limit=20 ;; *) if [ "$teams" -le 8 ]; then limit=10; else limit=60; fi ;; esac
   d="$PWD/work/$name"; rm -rf "$d"; mkdir -p "$d"; chmod 777 "$d"; cp "$input" "$d/input.json"
@@ -50,10 +57,15 @@ for input in $(ls "$PKG"/tests/*/*.input.json | sort); do
   kill $killer 2> /dev/null; wait $killer 2> /dev/null
   status=$(perl -MJSON::PP -e 'local $/; print decode_json(<STDIN>)->{status}' < "$d/result.json" 2> /dev/null || echo "BRAK PLIKU")
   first=$(grep -o "first answer written after [0-9.]* s" "$d/log.txt" | grep -o "[0-9.]* s" | head -1)
-  verdict=$(docker run --rm --network=none --entrypoint python -v "$PKG":/p:ro -v "$d":/work:ro -w /p terminarz -m validator \
-    --input /work/input.json --output /work/result.json --expected "/p/tests/$kind/$name.expected.json" 2>&1 | grep -o "verdict: [A-Z_]*" | head -1 | sed 's/verdict: //')
+  docker run --rm --network=none --entrypoint python -v "$PKG":/p:ro -v "$d":/work:ro -w /p terminarz -m validator \
+    --input /work/input.json --output /work/result.json --expected "/p/tests/$kind/$name.expected.json" > "$d/walidator.txt" 2>&1
+  verdict=$(grep -o "verdict: [A-Z_]*" "$d/walidator.txt" | head -1 | sed 's/verdict: //')
   [ -f "$d/killed" ] && verdict="${verdict:-?} (zabity)"
   printf "%-9s %4s %5s  %-18s %-8s %9s %7ss\n" "$name" "$teams" "${limit}s" "$status" "${verdict:-?}" "${first:--}" "$elapsed" | tee -a $OUT
+  if [ "${verdict:-}" != "PASS" ]; then  # pokaż od razu, co powiedział Docker albo walidator
+    echo "      log solvera: $(tail -1 "$d/log.txt" 2> /dev/null | cut -c1-160)" | tee -a $OUT
+    echo "      walidator:   $(tail -1 "$d/walidator.txt" 2> /dev/null | cut -c1-160)" | tee -a $OUT
+  fi
   total=$((total + 1)); [ "${verdict:-}" = "PASS" ] && pass=$((pass + 1))
   share=$(perl -e "printf '%.0f', 100 * $elapsed / $limit"); [ "$share" -gt "$worst" ] && worst=$share
 done
