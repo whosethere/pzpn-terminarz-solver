@@ -9,7 +9,12 @@ z błędną pozycją warunku dostają `INVALID_INPUT` z nazwą pola, o które ch
 
 Technologia: Python 3.12, OR-Tools CP-SAT 9.15.6755, obraz Dockera `python:3.12-slim`.
 
-## Stan
+Dokument ma dwie części: **[1. Najważniejsze](#1-najważniejsze)** (wynik, uruchomienie, gdzie co jest, licencja)
+i **[2. Szczegóły](#2-szczegóły)** (reguły, sposób działania, pomiary, testy, ograniczenia).
+
+## 1. Najważniejsze
+
+### Stan
 
 | Część oceny | Punkty | Stan |
 | --- | --- | --- |
@@ -24,7 +29,7 @@ Wersja końcowa to solver bazowy z dodanymi 12 i 13 grudnia strategiami poprawia
 w `src/terminarz/`). Wersja bazowa jest na gałęzi `baza`. W raportach `docs/pomiary/` wersja
 końcowa nazywa się „kandydat V6b”.
 
-## Szybki start
+### Szybki start
 
 Kontener, tak jak uruchamia jury (bez sieci, 2 rdzenie, 1 GB, UID 10000, system plików tylko do odczytu):
 
@@ -75,7 +80,7 @@ Pierwszy poprawny wynik trafia do pliku zwykle w ciągu sekundy lub dwóch, a ka
 zastępuje, więc zatrzymanie programu po limicie zostawia najlepszą dotychczasową odpowiedź.
 Postęp i diagnostyka idą na standardowe wyjście błędów (wiersze `[terminarz] ...`).
 
-## Co gdzie jest (mapa dla jury)
+### Co gdzie jest (mapa dla jury)
 
 | Element | Gdzie |
 | --- | --- |
@@ -94,7 +99,14 @@ L5_01 14 i L5_02 16 przerw. Pliki odtwarza polecenie
 `TERMINARZ_K23_OPPONENTS=0 TERMINARZ_K23_BYE=0 uv run python tools/run_public.py`, które każdy
 wynik sprawdza walidatorem jury.
 
-## Obsługiwane reguły
+### Licencja
+
+Apache License 2.0 (pliki `LICENSE` i `NOTICE`). Katalog `pakiet/` to materiały organizatora
+hackathonu, nieobjęte tą licencją (`pakiet/UWAGA.md`).
+
+## 2. Szczegóły
+
+### Obsługiwane reguły
 
 Reguły ligi i warunki twarde z danych obowiązują zawsze. Warunki jakości i reguły dodatkowe
 działają wtedy, gdy ich kod jest w polu `scored` danych albo w opcji `--rules`.
@@ -132,7 +144,7 @@ kolejkach (po przerwach i życzeniach), a opcjonalny `max_midweek_km` jest warun
 Pokaz na lidze 18 drużyn (`examples/liga18_podroze.json`), bez limitów jury:
 `uv run python tools/travel_demo.py --time-limit 300 --workers 8`.
 
-## Jak to działa
+### Jak to działa
 
 1. **Warunki twarde.** Model CP-SAT ze zmiennymi „kto kogo podejmuje w której kolejce” dla
    pierwszej rundy; wiosna jest lustrem. Wynik to terminarz albo dowód sprzeczności. Pierwszy
@@ -172,7 +184,7 @@ Szczegóły strategii, ich przełączniki (zmienne `TERMINARZ_...`) i sposób po
 terminów par), `docs/v6.md` (jedna runda K3, model par w K23). Te dokumenty powstawały przed
 pomiarami kolejnych wersji i opisują stan z chwili pisania; wyniki końcowe są w sekcji niżej.
 
-### Podział odpowiedzialności
+#### Podział odpowiedzialności
 
 | Plik | Odpowiada za |
 | --- | --- |
@@ -192,7 +204,7 @@ pomiarami kolejnych wersji i opisują stan z chwili pisania; wyniki końcowe są
 | `src/terminarz/officials.py` | sędziowie i godziny meczów na gotowym terminarzu |
 | `src/terminarz/travel.py` | rozszerzenie X1: odległości i kolejki w środku tygodnia |
 
-### Jak dodać regułę
+#### Jak dodać regułę
 
 - **Twarda z identyfikatorem** (trafia też do raportu sprzeczności): nazwa pola w `ID_FIELDS`
   i funkcja sprawdzająca dane w `instance.py`, gałąź w `ScheduleModel._add_condition`
@@ -205,7 +217,7 @@ pomiarami kolejnych wersji i opisują stan z chwili pisania; wyniki końcowe są
 
 Przykładem pełnej nowej reguły jest `travel.py` z testami w `tests/test_travel.py`.
 
-## Wyniki pomiarów
+### Wyniki pomiarów
 
 Wszystkie liczby dotyczą obrazu końcowego. „Baza” to wersja z gałęzi `baza`.
 
@@ -255,7 +267,7 @@ końcowa w 15 z 15.
 Jedyne zastrzeżenie: liga 17 drużyn ze 114 warunkami, konflikt nie został w pełni skrócony
 w limicie 20 s (tak samo w wersji bazowej). Testy jury K19 i K20 mają 8 drużyn.
 
-### Co zmierzyliśmy i odrzuciliśmy
+#### Co zmierzyliśmy i odrzuciliśmy
 
 Strategie wybieramy pomiarem: te same dane, ten sam budżet (16,5 s, 2 wątki), warianty na
 przemian, po kilka powtórzeń. Wiersze bez dopisku dotyczą eksperymentów na wersji bazowej.
@@ -279,7 +291,7 @@ okazał się błędny: późniejsza kaskada „najwyżej 2 przerwy na drużynę�
 Liczby w wierszach K3 tej tabeli pochodzą z wcześniejszych eksperymentów na innych danych i nie
 są porównywalne z tabelą K3 wyżej.
 
-## Testy
+### Testy
 
 ```
 uv run pytest                 # 431 testów: reguły, cały program, przypadki brzegowe, testy własności
@@ -341,7 +353,7 @@ uv run python tools/api.py sweep                                # wszystkie test
 czas do pierwszego pliku wyniku, czas całkowity, szczyt pamięci oraz szacunek punktów. Klucz
 zespołu do API: zmienna `PZPN_API_KEY` albo plik `key.txt` (poza repozytorium).
 
-### Generator własnych testów
+#### Generator własnych testów
 
 Testy jury znamy tylko z kilku przykładów na warunek, a testy ukryte będą inne. `tools/fuzz.py`
 tworzy dowolnie wiele nowych lig w kształcie testów jury (te same liczby drużyn, rodzaje i liczby
@@ -373,7 +385,7 @@ służą `--keep` i `--corpus`. Przypadki z zastrzeżeniami zapisują się w `re
 każdy potwierdzony błąd dostaje test w `tests/`. Katalogi `results/fuzz/...` powstają przy
 uruchomieniu generatora; nie ma ich w repozytorium.
 
-## Znane ograniczenia
+### Znane ograniczenia
 
 - **K3 przy 14 drużynach w jednej rundzie.** Drabina przerw z wersji bazowej trafia tam
   udowodnione minimum częściej niż wersja końcowa: w 27 z 33 lig wobec 19 z 33.
@@ -384,8 +396,3 @@ uruchomieniu generatora; nie ma ich w repozytorium.
   w kilka sekund z celem 16, albo wykorzystuje cały czas i zostaje powyżej celu.
 - **Ustawienia w obrazie.** Dwa przełączniki K23 są ustawione w `Dockerfile`, a nie w kodzie
   (patrz „Szybki start”).
-
-## Licencja
-
-Apache License 2.0 (pliki `LICENSE` i `NOTICE`). Katalog `pakiet/` to materiały organizatora
-hackathonu, nieobjęte tą licencją (`pakiet/UWAGA.md`).
