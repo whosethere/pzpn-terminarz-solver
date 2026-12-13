@@ -4,7 +4,6 @@ key.txt
 .venv/
 __pycache__/
 *.pyc
-pakiet/
 work/
 pakiet.zip
 wyniki_mac.txt

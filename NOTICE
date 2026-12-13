@@ -1,0 +1,10 @@
+Terminarz ligi - Hackathon PZPN 2026, Challenge 1
+Copyright 2026 ArtificialTeam
+
+Kod w tym repozytorium (z wyjątkiem katalogu pakiet/) jest udostępniony na licencji
+Apache License, Version 2.0; pełny tekst w pliku LICENSE.
+
+Katalog pakiet/ zawiera materiały organizatora hackathonu (karta zadania, walidator jury,
+testy jawne, opis API). Nie są one naszego autorstwa i nie są objęte powyższą licencją;
+prawa do nich należą do organizatora. Są dołączone wyłącznie po to, żeby testy i narzędzia
+działały bez pobierania czegokolwiek z sieci.

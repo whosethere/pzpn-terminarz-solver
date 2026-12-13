@@ -26,7 +26,7 @@ buduje się i mieści w limitach czasu na danym sprzęcie (np. Apple Silicon).
 ./test_mac.sh base K3 L5     # tylko wybrane katalogi albo testy
 ```
 
-Skrypt buduje obraz, pobiera pakiet testów ze strony organizatora, uruchamia każdy test
+Skrypt buduje obraz i uruchamia każdy test z katalogu `pakiet/tests`
 w osobnym kontenerze (bez sieci, 2 rdzenie, 1 GB, UID 10000, system plików tylko do odczytu)
 z limitem czasu jury (10 s dla 8 drużyn, 20 s dla K3/K4/K23, 60 s dla reszty) i sprawdza wynik
 walidatorem jury. Tabela trafia na ekran i do `wyniki_mac.txt`.
@@ -59,4 +59,7 @@ docker run --rm --network=none --cpus=2 --memory=1g --user 10000 --read-only --t
     -v "$PWD/dane":/dane terminarz --input /dane/data.json --output /dane/result.json
 ```
 
-Kod prywatny, wszelkie prawa zastrzeżone (plik `LICENSE`).
+## Licencja
+
+Apache License 2.0 (pliki `LICENSE` i `NOTICE`). Katalog `pakiet/` to materiały organizatora
+hackathonu, nieobjęte tą licencją (`pakiet/UWAGA.md`).

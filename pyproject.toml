@@ -3,7 +3,7 @@ name = "terminarz"
 version = "0.1.0"
 description = "Solver terminarza ligi – Hackathon PZPN 2026, Challenge 1"
 readme = "README.md"
-license = "LicenseRef-Proprietary"
+license = "Apache-2.0"
 classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.11"
 dependencies = [

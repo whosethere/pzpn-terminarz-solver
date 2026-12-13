@@ -5,7 +5,7 @@
 #   ./test_mac.sh                # wszystkie 45 testów jawnych (ok. 8-10 minut)
 #   ./test_mac.sh base K3 L5     # tylko wybrane katalogi albo nazwy testów
 #
-# Wymaga Dockera, curl, unzip i perla (są w macOS). Wynik: tabela na ekranie i w wyniki_mac.txt.
+# Wymaga Dockera i perla (jest w macOS). Niczego nie pobiera z sieci. Wynik: tabela na ekranie i w wyniki_mac.txt.
 set -uo pipefail
 cd "$(dirname "$0")"
 now() { perl -MTime::HiRes=time -e 'printf "%.2f", time'; }
@@ -45,12 +45,8 @@ docker_state "przed budowaniem obrazu"
 docker build -q -t terminarz . > /dev/null || { echo "BŁĄD: obraz się nie zbudował" | tee -a $OUT; exit 1; }
 echo "obraz zbudowany w $(perl -e "printf '%.0f', $(now) - $t0") s; w środku: $(docker run --rm --entrypoint python terminarz -c 'import platform, ortools; print(platform.machine(), "ortools", ortools.__version__)')" | tee -a $OUT
 
-if [ ! -d pakiet/pzpn2026/tests ]; then
-  echo "pobieranie pakietu testów jury..." | tee -a $OUT
-  curl -fsSL -o pakiet.zip https://hackathon-api.laczynaspilka.pl/pzpn2026-pakiet.zip && mkdir -p pakiet && unzip -q -o pakiet.zip -d pakiet \
-    || { echo "BŁĄD: nie udało się pobrać pakietu; rozpakuj go ręcznie do pakiet/pzpn2026/" | tee -a $OUT; exit 1; }
-fi
-PKG="$PWD/pakiet/pzpn2026"
+PKG="$PWD/pakiet"   # pakiet organizatora jest w repozytorium (pakiet/UWAGA.md)
+[ -d "$PKG/tests" ] && [ -d "$PKG/validator" ] || { echo "BŁĄD: brak katalogu pakiet/ z testami i walidatorem jury" | tee -a $OUT; exit 1; }
 mkdir -p work
 
 printf "\n%-9s %4s %5s  %-18s %-8s %9s %8s\n" test dr. limit status werdykt "1. plik" razem | tee -a $OUT
