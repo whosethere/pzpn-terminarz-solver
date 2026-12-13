@@ -1,5 +1,8 @@
 # Terminarz ligi: solver (Hackathon PZPN 2026, Challenge 1)
 
+Gałąź `kandydat-v6b`: kandydat na wersję końcową (strategie K3/K23/L5 z gałęzi codex/v6-pary,
+dwa przełączniki K23 wyłączone w Dockerfile). Gałąź `main`: wersja bazowa.
+
 Sam solver z obrazem Dockera, bez testów i narzędzi. Repozytorium służy do sprawdzenia, czy
 program buduje się i mieści w limitach czasu na innym sprzęcie (np. Apple Silicon).
 

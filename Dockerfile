@@ -8,7 +8,12 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    TERMINARZ_WORKERS=2
+    TERMINARZ_WORKERS=2 \
+    TERMINARZ_K23_OPPONENTS=0 \
+    TERMINARZ_K23_BYE=0
+# Dwa przełączniki napraw K23 z V5 są wyłączone: w pomiarze na 41 przypadkach z udowodnionym
+# minimum (po 2 razy) K23_OPPONENTS pogarszał wynik (suma zmian 1059 wobec 1024 po wyłączeniu,
+# ligi 20 drużyn 4/6 trafionych minimów wobec 6/6). Wyniki: results/v6b_kandydat/WYNIKI.md.
 
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./

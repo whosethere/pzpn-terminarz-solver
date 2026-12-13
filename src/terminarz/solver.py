@@ -24,7 +24,7 @@ from typing import Any
 
 from ortools.sat.python import cp_model
 
-from . import officials, travel
+from . import officials, travel, v5
 from .check import check_schedule, conflict_ids
 from .instance import (STAGE_TWO_CODES, Condition, Instance, InvalidInput, Match, Unsupported,
                        parse_instance)
@@ -52,6 +52,25 @@ def default_time_limit(inst: Instance) -> float:
     if any(c in inst.scored for c in STAGE_TWO_CODES):
         return 16.5
     return 8.0 if inst.n <= 8 else 54.0
+
+
+def _valid_start(inst: Instance, matches: list[Match]) -> bool:
+    """Sprawdź też warunki modelu spoza standardowego katalogu sprawdzacza."""
+    if check_schedule(inst, matches, mirror=not inst.free_season):
+        return False
+    if inst.in_season:
+        played = {m for m in inst.previous if m[0] <= inst.played_rounds}
+        if played != {m for m in matches if m[0] <= inst.played_rounds}:
+            return False
+    home = {(r, h) for r, h, _ in matches}
+    for r, names, limit in inst.host_limits:
+        if sum((r, t) in home for t in names) > limit:
+            return False
+    if inst.travel and inst.travel.max_km is not None:
+        for r, h, a in matches:
+            if r in inst.travel.midweek and inst.travel.trip(h, a) > inst.travel.max_km:
+                return False
+    return True
 
 
 def solve(raw: Any, publish: Publish, *, time_limit: float | None = None,
@@ -117,21 +136,26 @@ def solve(raw: Any, publish: Publish, *, time_limit: float | None = None,
             "round": inst.change["round"], "teams": inst.change["teams"], "home": None}))
 
     # 1. warunki twarde
-    sm = ScheduleModel(inst)
-    if inst.in_season:
-        sm.add_hint(inst.previous)  # najbliżej poprzedniego terminarza
-    elif start:
-        try:
-            sm.add_hint(start)
-        except (KeyError, TypeError, ValueError) as e:  # terminarz z innych danych: pomijamy
-            log(f"start schedule ignored ({type(e).__name__}: {e})")
-    s = new_solver(left(), workers)
-    status = s.solve(sm.m)
-    log(f"hard constraints: {s.status_name(status)} after {time.monotonic() - t0:.2f} s "
-        f"({inst.n} teams, {inst.legs} leg(s), {len(inst.conditions)} conditions)")
+    if start and _valid_start(inst, start):
+        status, matches = cp_model.FEASIBLE, start
+        log("hard constraints: starting schedule verified")
+    else:
+        sm = ScheduleModel(inst)
+        if inst.in_season:
+            sm.add_hint(inst.previous)  # najbliżej poprzedniego terminarza
+        elif start:
+            try:
+                sm.add_hint(start)
+            except (KeyError, TypeError, ValueError) as e:  # terminarz z innych danych: pomijamy
+                log(f"start schedule ignored ({type(e).__name__}: {e})")
+        s = new_solver(left(), workers)
+        status = s.solve(sm.m)
+        log(f"hard constraints: {s.status_name(status)} after {time.monotonic() - t0:.2f} s "
+            f"({inst.n} teams, {inst.legs} leg(s), {len(inst.conditions)} conditions)")
+        if status in FOUND:
+            matches = sm.decode(s.boolean_value)
 
-    if status in (cp_model.OPTIMAL, cp_model.FEASIBLE):
-        matches = sm.decode(s.boolean_value)
+    if status in FOUND:
         out(feasible_result(inst, matches))
         want_variants = "K30" in inst.scored
         reserve = (VARIANTS_SHARE * left() if want_variants else 0.0) + (REFEREE_SECONDS if want_referees else 0.0)
@@ -217,7 +241,9 @@ def _conflict_core(inst: Instance, ids: list[str], left: Callable[[], float], wo
     """
     sm = ScheduleModel(inst, ids, removable=ids)
     sm.m.add_assumptions([sm.keep[cid] for cid in ids])
-    s = new_solver(left() / 3, workers)
+    # CP-SAT 9.15 z kilkoma pracownikami zwraca wszystkie założenia.
+    # Tylko ta próba potrzebuje małego rdzenia. Weryfikacja zachowuje liczbę pracowników.
+    s = new_solver(left() / 3, 1 if v5.CORE_ONE_WORKER else workers)
     if s.solve(sm.m) != cp_model.INFEASIBLE:
         return ids
     named = {var.index: cid for cid, var in sm.keep.items()}
