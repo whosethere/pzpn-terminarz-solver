@@ -9,3 +9,5 @@ work/
 pakiet.zip
 wyniki_mac.txt
 diagnostyka_mac.txt
+app/data/
+.pytest_cache/

@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminarz ligi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230062C4'/%3E%3Cpath d='M8 11h16M8 16h16M8 21h10' stroke='%23fff' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --ink:#1D1D1F; --mute:#55555B; --line:#E3E3E8; --soft:#ECECF0;
+  --blue:#0062C4; --blue-soft:#E9F2FD; --home:#0B4F9E; --amber:#B86E00; --amber-soft:#FFF3E0;
+  --orange:#F08A24; --green:#14532D; --green-soft:#E6F4EA; --red:#B3261E; --red-soft:#FDECEA;
+}
+*{box-sizing:border-box}
+[hidden]{display:none !important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid #7DB8F5;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar h1{font-size:19px;font-weight:700;letter-spacing:-.01em;margin-right:8px}
+.seg{display:flex;gap:2px;padding:3px;background:var(--soft);border-radius:10px}
+.seg button{min-height:38px;padding:0 16px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.btn{min-height:44px;padding:0 18px;border:1px solid #D2D2D8;border-radius:12px;background:var(--card);font-weight:600}
+.btn.primary{border-color:var(--blue);background:var(--blue);color:#fff;padding:0 22px}
+.btn.dark{border-color:var(--ink);background:var(--ink);color:#fff}
+.btn.quiet{border:0;background:var(--soft)}
+.btn.small{min-height:36px;padding:0 12px;border-radius:9px;font-size:14px}
+.link{border:0;background:transparent;color:var(--blue);font-weight:600;min-height:36px;padding:0 6px}
+select,input[type=text],input[type=number]{min-height:44px;padding:0 12px;border:1px solid #C9C9D1;border-radius:10px;background:#fff}
+.spacer{flex:1 1 20px}
+.layout{display:flex;flex-wrap:wrap;gap:24px;padding:24px 28px 48px;align-items:flex-start}
+.side{flex:1 1 280px;max-width:340px;display:flex;flex-direction:column;gap:14px}
+.main{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border-radius:16px;padding:16px 18px}
+.card h2{font-size:15px;font-weight:600}
+.grp-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.grp-head span{color:var(--mute)}
+.cond{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:9px 12px;background:var(--bg);border-radius:10px;margin-top:6px}
+.cond.bad{background:var(--red-soft);box-shadow:inset 0 0 0 2px #E8A6A0}
+.cond small{display:block;color:var(--mute);font-size:13px}
+.cond .x{flex:none;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--mute);font-size:18px;line-height:1}
+.cond .x:hover{background:#E0E0E6;color:var(--ink)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.tag.tv{background:#FFE8C2;color:#7A4100}
+.tag.new{background:var(--blue);color:#fff}
+.tag.chg{background:#DDF0E2;color:var(--green)}
+.tag.lock{background:#E0E0E6;color:var(--mute)}
+.opts label{display:flex;align-items:center;gap:10px;min-height:40px}
+.opts input[type=checkbox]{width:20px;height:20px;flex:none}
+.opts .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px}
+.opts select,.opts input[type=number]{min-height:38px;width:92px}
+.head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline}
+.big{font-size:28px;font-weight:700;letter-spacing:-.02em}
+.sub{color:var(--mute)}
+.note{padding:12px 16px;border-radius:12px;background:var(--blue-soft)}
+.note.warn{background:var(--amber-soft)}
+.note.ok{background:var(--green-soft)}
+.note.err{background:var(--red-soft)}
+.note.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.progress{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.progress i{display:block;height:100%;background:var(--blue);border-radius:3px;transition:width .3s linear}
+.rounds{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}
+.round{background:var(--soft);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:7px;min-height:120px}
+.round.over{box-shadow:inset 0 0 0 3px var(--blue)}
+.round.played{opacity:.62}
+.round h3{font-size:13px;font-weight:600;color:var(--mute);display:flex;justify-content:space-between;align-items:center;padding:0 4px 2px}
+.match{background:var(--card);border:2px solid var(--card);border-radius:12px;padding:8px 11px;box-shadow:0 1px 2px rgba(0,0,0,.08);text-align:left;width:100%;display:flex;flex-direction:column;gap:3px}
+.match{cursor:pointer}
+.match[draggable=true]{cursor:grab}
+.match.chg{border-color:#2E7D4F}
+.match b{font-weight:600}
+.match .tags{display:flex;flex-wrap:wrap;gap:5px}
+.matrix-wrap{overflow-x:auto}
+table.mx{border-collapse:separate;border-spacing:3px;font-size:11px;font-weight:600}
+table.mx th{font-size:12px;color:var(--mute);font-weight:600;padding:2px 4px}
+table.mx th.team{position:sticky;left:0;background:var(--card);text-align:left;font-size:14px;color:var(--ink);padding-right:12px;white-space:nowrap;z-index:1}
+table.mx td{position:relative;width:46px;min-width:46px;height:40px;text-align:center;border-radius:8px;border:2px solid #C9C9D1;background:#fff;letter-spacing:.02em}
+table.mx td.h{background:var(--home);border-color:var(--home);color:#fff}
+table.mx td.tv{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+table.mx td.bye{border-style:dashed;color:var(--mute)}
+table.mx td.played{opacity:.55}
+table.mx td.brk::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--orange);border:1px solid #fff}
+table.mx td.n{border:0;background:transparent;font-size:14px;width:60px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--mute);align-items:center;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:22px;height:22px;border-radius:6px;border:2px solid #C9C9D1;background:#fff}
+.conflict{background:var(--amber-soft);border-radius:18px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.conflict h2{font-size:21px;font-weight:700;letter-spacing:-.01em}
+.conflict ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:c}
+.conflict li{counter-increment:c;display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;border-radius:12px;padding:10px 12px}
+.conflict li>div{display:flex;gap:12px;align-items:flex-start}
+.conflict li>div::before{content:counter(c);flex:none;width:26px;height:26px;border-radius:50%;background:#8A3B00;color:#fff;font-weight:600;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.conflict small{display:block;color:var(--mute)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+dialog{border:0;border-radius:20px;padding:0;width:min(640px,calc(100vw - 32px));box-shadow:0 24px 60px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dlg{padding:24px;display:flex;flex-direction:column;gap:16px}
+.dlg h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.sentence{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:17px}
+.sentence select{font-weight:600}
+.field{display:flex;flex-direction:column;gap:6px}
+.field span{color:var(--mute);font-size:13px;font-weight:600}
+.vh{position:absolute;left:-9999px}
+#err{display:none;margin:12px 28px 0;padding:12px 16px;border-radius:12px;background:var(--red-soft);color:#7A1410}
+.empty{padding:40px 24px;text-align:center;color:var(--mute)}
+.empty b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+body[data-screen=home] #barEdit,body[data-screen=home] #editor{display:none}
+body[data-screen=edit] #barHome,body[data-screen=edit] #home{display:none}
+.home{padding:28px;display:flex;flex-direction:column;gap:36px;max-width:1240px;margin:0 auto}
+.sec-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;margin-bottom:14px}
+.sec-head h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.tile{background:var(--card);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;min-height:190px}
+.tile h3{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.tile .grow{flex:1}
+.tile.preset{background:#F1EEFB;box-shadow:inset 0 0 0 2px #CFC6F2}
+.tag.preset{background:#4B3AA8;color:#fff;align-self:flex-start;font-size:13px;padding:3px 10px}
+.title{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;min-width:0}
+.title h1{margin:0}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 12px;width:100%;max-height:220px;overflow:auto;font-size:15px}
+.checks label{display:flex;align-items:center;gap:8px;min-height:36px}
+.checks input{width:18px;height:18px;flex:none}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+textarea{font:inherit;color:inherit;padding:10px 12px;border:1px solid #C9C9D1;border-radius:10px;background:#fff;min-height:200px;resize:vertical;width:100%}
+.field input,.field select{width:100%}
+/* ---------- dopracowanie czytelności ---------- */
+body{font-feature-settings:"tnum" 1}
+.bar{background:rgba(255,255,255,.84);backdrop-filter:saturate(180%) blur(16px);-webkit-backdrop-filter:saturate(180%) blur(16px)}
+.card,.tile{box-shadow:0 0 0 1px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.04)}
+.tile{transition:transform .15s ease,box-shadow .15s ease}
+.tile:hover{transform:translateY(-2px);box-shadow:0 0 0 1px rgba(0,0,0,.05),0 12px 26px -14px rgba(0,0,0,.28)}
+.btn{transition:background-color .12s ease,border-color .12s ease,transform .06s ease}
+.btn:hover:not(:disabled){background:#F3F3F6}
+.btn.primary:hover:not(:disabled){background:#0055AB;border-color:#0055AB}
+.btn.dark:hover:not(:disabled){background:#000}
+.btn.quiet:hover:not(:disabled){background:#E2E2E8}
+.btn:active:not(:disabled){transform:scale(.98)}
+.btn.wide{width:100%}
+.side{position:sticky;top:calc(var(--bar,68px) + 16px);max-height:calc(100vh - var(--bar,68px) - 32px);overflow-y:auto;padding:2px 4px 10px 2px;scrollbar-width:thin}
+.grp-head{align-items:center}
+.grp-head span{background:var(--soft);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600}
+.cond{align-items:center;padding:8px 4px 8px 12px}
+.cond b{display:block;font-weight:600;line-height:1.3}
+.cond .d{display:block;color:var(--mute);font-size:13.5px;line-height:1.35}
+.cond small{margin-top:2px}
+.cond .x{width:36px;height:36px;opacity:.5;transition:opacity .12s ease,background-color .12s ease}
+.cond:hover .x,.cond .x:focus-visible{opacity:1}
+.head{align-items:center;justify-content:space-between}
+.head .left{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border-radius:999px;background:var(--card);box-shadow:0 0 0 1px rgba(0,0,0,.07);font-size:13.5px;color:var(--mute);white-space:nowrap}
+.chip.ok{background:var(--green-soft);color:var(--green);box-shadow:none;font-weight:600}
+.chip.ok::before{content:"";width:5px;height:10px;border:solid var(--green);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px)}
+.chip.bad{background:var(--amber-soft);color:#7A4100;box-shadow:none;font-weight:600}
+.head select{min-height:40px;border-radius:999px;padding:0 14px;font-weight:500}
+.round{background:#EEEEF2}
+.round h3{font-size:13.5px;color:var(--ink)}
+.match{transition:box-shadow .12s ease,opacity .12s ease,border-color .12s ease}
+.match:hover{box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.match.dim{opacity:.32}
+.match.focus{border-color:var(--blue)}
+table.mx tr.dim td,table.mx tr.dim th{opacity:.35}
+table.mx tr.focus th.team{color:var(--blue)}
+table.mx td{transition:opacity .12s ease}
+.opts .row,.opts label.tg{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;border-top:1px solid var(--line)}
+.opts .row label,.opts label.tg span{flex:1;min-width:0}
+.opts input[type=checkbox]{appearance:none;-webkit-appearance:none;width:42px;height:26px;border-radius:999px;background:#D5D5DB;position:relative;transition:background-color .15s ease;cursor:pointer;margin:0;flex:none}
+.opts input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.28);transition:transform .15s ease}
+.opts input[type=checkbox]:checked{background:var(--blue)}
+.opts input[type=checkbox]:checked::after{transform:translateX(16px)}
+.seg{flex-wrap:wrap}
+#saved{font-size:13px;white-space:nowrap}
+.tile .chip{align-self:flex-start}
+.chip{white-space:normal;max-width:100%;text-align:left}
+.chip.ok::before{flex:none}
+.tile>*{min-width:0;overflow-wrap:anywhere}
+.cond>div{min-width:0;overflow-wrap:anywhere}
+.match span{overflow-wrap:anywhere}
+.match .tag{white-space:normal}
+.note.pending{background:var(--amber-soft);align-items:flex-start;position:sticky;top:calc(var(--bar,68px) + 8px);z-index:3;box-shadow:0 6px 18px -10px rgba(0,0,0,.35)}
+.note.pending ul{margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:3px}
+.note.pending li{padding-left:18px;position:relative}
+.note.pending li::before{content:"";position:absolute;left:2px;top:.6em;width:8px;height:8px;border-radius:50%;background:var(--mute)}
+.note.pending li.add::before{background:#1F7A3E}
+.note.pending li.del::before{background:var(--red)}
+.match.moving{border-style:dashed;border-color:#B9B9C2;opacity:.6}
+.match.ghost{border:2px dashed var(--blue);background:var(--blue-soft);box-shadow:none;cursor:default}
+.versions{display:flex;flex-direction:column;margin-top:6px}
+.ver{display:flex;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.ver .no{flex:none;width:92px;font-weight:700}
+.ver .what{flex:1;min-width:0}
+.ver .what b{display:block;font-weight:600}
+.ver .d{display:block;color:var(--mute);font-size:13.5px}
+.ver.cur .no{color:var(--blue)}
+.strip .fsrow{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px}
+.fs{position:relative;flex:1 0 44px;min-width:44px;height:50px;border-radius:9px;border:2px solid #C9C9D1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.02em}
+.fs small{font-size:10px;font-weight:500;opacity:.75;line-height:1.1}
+.fs.h{background:var(--home);border-color:var(--home);color:#fff}
+.fs.bye{border-style:dashed;color:var(--mute)}
+.fs.tv{border-color:var(--amber);box-shadow:0 0 0 1px var(--amber)}
+.fs.brk::after{content:"";position:absolute;top:2px;right:2px;width:8px;height:8px;border-radius:50%;background:var(--orange);border:1px solid #fff}
+.seg .cnt{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;background:#D9D9E0;font-size:12px;font-weight:600;color:var(--ink)}
+.match.fresh{animation:fresh 1.4s ease-out 1}
+@keyframes fresh{from{background:#CFEBD8}to{background:var(--card)}}
+@media (prefers-reduced-motion:reduce){.match.fresh{animation:none}}
+@media (max-width:940px){.side{position:static;max-height:none;overflow:visible}}
+@media (prefers-reduced-motion:reduce){.tile,.btn,.match,.opts input[type=checkbox],.opts input[type=checkbox]::after{transition:none}.tile:hover{transform:none}}
+@media (max-width:700px){.bar,.layout{padding-left:16px;padding-right:16px}.side{max-width:none}}
+@media (prefers-reduced-motion:reduce){.progress i{transition:none}}
+</style>
+</head>
+<body>
+<div class="bar" id="barHome">
+  <h1>Terminarze</h1>
+  <div class="spacer"></div>
+  <button class="btn quiet" id="fileBtn">Wczytaj plik z danymi</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <button class="btn primary" data-act="newDoc">Nowy terminarz</button>
+</div>
+<div class="bar" id="barEdit">
+  <button class="btn quiet" id="back" aria-label="Wróć do listy terminarzy">‹ Terminarze</button>
+  <div class="title"><h1 id="docName"></h1><span class="sub" id="docMeta"></span><span class="tag preset" id="presetTag">Preset</span><span class="sub" id="saved"></span></div>
+  <button class="btn small" id="saveCopy">Zapisz jako własny</button>
+  <div class="spacer"></div>
+  <div class="seg" role="group" aria-label="Widok">
+    <button data-view="schedule" aria-pressed="true">Terminarz</button>
+    <button data-view="matrix" aria-pressed="false">Dom–wyjazd</button>
+    <button data-view="season" aria-pressed="false">Zmiany w sezonie</button>
+    <button data-view="history" aria-pressed="false">Historia</button>
+  </div>
+  <div class="spacer"></div>
+  <button class="btn" id="csv">Eksport CSV</button>
+  <button class="btn primary" id="go">Ułóż terminarz</button>
+</div>
+<div id="err" role="alert"></div>
+<div class="home" id="home"></div>
+<div class="layout" id="editor">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+
+<dialog id="dlg"><form method="dialog" class="dlg" id="dlgBody"></form></dialog>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const KINDS = ["tv_picks", "security_pairs", "home_forbidden", "home_required", "forbidden_match", "separated_matches", "security_groups"];
+const BREAK_CODES = ["K3", "K5", "L5", "L6"];
+const GROUPS = [
+  ["Telewizja", ["tv_picks", "new_tv_picks"]],
+  ["Bezpieczeństwo", ["security_pairs", "security_groups"]],
+  ["Stadiony", ["home_forbidden", "home_required"]],
+  ["Inne", ["forbidden_match", "separated_matches"]],
+];
+const S = { data: null, notes: {}, newIds: new Set(), result: null, prev: null, check: null, status: "idle", reason: "",
+            conflict: [], repair: null, view: "schedule", seconds: 10, jobId: null, elapsed: 0, live: null, stale: false, scenarios: [],
+            screen: "home", doc: null, docs: [], homeError: "", confirmDel: null, versions: [], versionNo: null, committed: null };
+
+window.addEventListener("error", (e) => { const el = $("#err"); el.style.display = "block"; el.textContent = "Błąd strony: " + e.message; });
+
+// ---------------------------------------------------------------- dane ligi
+const teams = () => S.data.teams;
+const rounds = () => (S.data.legs || 1) * (teams().length % 2 ? teams().length : teams().length - 1);
+const inSeason = () => S.data.mode === "in_season";
+const played = () => (inSeason() ? S.data.played_rounds || 0 : 0);
+const key = (m) => m.round + "|" + m.home + "|" + m.away;
+const pairKey = (a, b) => [a, b].sort().join("|");
+function conds() { return condsOf(S.data); }
+const validData = (data) => !!data && Array.isArray(data.teams) && data.teams.length >= 2 && data.teams.every((t) => typeof t === "string" && t);
+function loadData(data, saved) {
+  const d = JSON.parse(JSON.stringify(data));
+  S.notes = {}; S.newIds = new Set();
+  for (const field of KINDS.concat(["new_tv_picks"])) {
+    if (!Array.isArray(d[field])) { if (field !== "new_tv_picks") d[field] = []; continue; }
+    for (const item of d[field]) {
+      if (item && typeof item.note === "string") { S.notes[item.id] = item.note; delete item.note; }
+      if (field === "new_tv_picks") S.newIds.add(item.id);
+    }
+  }
+  if (!Array.isArray(d.scored)) d.scored = [];
+  if (!d.scored.length && d.mode !== "in_season") d.scored = ["K5"];  // plik bez celu: domyślnie jak najmniej przerw
+  S.data = d; S.result = null; S.prev = null; S.check = null; S.status = "idle"; S.conflict = []; S.repair = null; S.live = null; S.stale = false;
+  S.versions = []; S.versionNo = null; S.committed = null; S.lastAdded = null;
+  if (inSeason() && Array.isArray(d.previous_schedule)) {
+    S.result = { status: "FEASIBLE", matches: d.previous_schedule.map((m) => ({ round: m.round, home: m.home, away: m.away })) };
+    S.stale = true; S.view = "season";
+  } else S.view = "schedule";
+  if (saved) {  // własny terminarz: wracają powody, oznaczenia nowych warunków i ostatni ułożony terminarz
+    S.notes = Object.assign(S.notes, saved.notes || {}); S.newIds = new Set(saved.newIds || []);
+    if (saved.result && Array.isArray(saved.result.matches)) { S.result = { status: "FEASIBLE", matches: saved.result.matches }; S.stale = !!saved.stale; }
+    S.versionNo = saved.versionNo || null;
+    S.committed = saved.committed || (S.result && !S.stale ? clone({ data: S.data, notes: S.notes, newIds: [...S.newIds] }) : null);
+  }
+  S.screen = "edit"; render(); window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- wersje: każdy ułożony terminarz razem z warunkami
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const condSig = (c) => (c.field === "new_tv_picks" ? "tv_picks" : c.field) + ":" + JSON.stringify(Object.assign({}, c.item, { id: undefined }));
+function condsOf(data) { const out = []; for (const field of KINDS.concat(["new_tv_picks"])) for (const item of data[field] || []) out.push({ field, item }); return out; }
+function hash(s) { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0; return h.toString(36); }
+function stateKey(data) {  // te same drużyny, opcje i warunki (bez identyfikatorów) dają ten sam klucz
+  return hash(JSON.stringify([data.teams, data.legs || 1, data.max_streak || 3, (data.scored || []).slice().sort(), data.mode || "", data.played_rounds || 0,
+    data.previous_schedule ? hash(JSON.stringify(data.previous_schedule)) : "", condsOf(data).map(condSig).sort()]));
+}
+function diffState(oldData, oldNotes, newData, newNotes) {  // co zmieniło się w warunkach i opcjach
+  const full = (c, notes) => describe(c) + (notes[c.item.id] ? " (" + notes[c.item.id] + ")" : ""), left = new Map();
+  for (const c of condsOf(oldData)) { const k = condSig(c); left.set(k, (left.get(k) || []).concat([c])); }
+  const added = [], addedRaw = [], removed = [], removedRaw = [], opts = [];
+  for (const c of condsOf(newData)) { const l = left.get(condSig(c)); if (l && l.length) l.pop(); else { added.push(full(c, newNotes)); addedRaw.push(c); } }
+  for (const l of left.values()) for (const c of l) { removed.push(full(c, oldNotes)); removedRaw.push(c); }
+  const so = new Set(oldData.scored || []), sn = new Set(newData.scored || []);
+  const goal = (name, codes) => { const x = codes.some((c) => so.has(c)), y = codes.some((c) => sn.has(c)); if (x !== y) opts.push(name + ": " + (y ? "włączone" : "wyłączone")); };
+  if ((oldData.legs || 1) !== (newData.legs || 1)) opts.push("liczba rund: " + (newData.legs || 1));
+  if ((oldData.max_streak || 3) !== (newData.max_streak || 3)) opts.push("najdłuższa seria: " + (newData.max_streak || 3));
+  goal("jak najmniej przerw", BREAK_CODES); goal("bez przerw na początku i końcu sezonu", ["K6"]); goal("równowaga dom–wyjazd", ["K8"]);
+  if ((oldData.mode || "") !== (newData.mode || "")) opts.push(newData.mode === "in_season" ? "sezon rozpoczęty" : "powrót do planowania przed sezonem");
+  if ((oldData.played_rounds || 0) !== (newData.played_rounds || 0)) opts.push("rozegrane kolejki: " + (newData.played_rounds || 0));
+  if (oldData.teams.join("|") !== newData.teams.join("|")) opts.push("zmienione drużyny");
+  return { added, addedRaw, removed, removedRaw, opts, total: added.length + removed.length + opts.length };
+}
+const pendingDiff = () => (S.committed && S.result ? diffState(S.committed.data, S.committed.notes || {}, S.data, S.notes) : null);
+const isDirty = () => !!S.result && (S.committed ? stateKey(S.data) !== stateKey(S.committed.data) : S.stale);
+function bigText(matches) {
+  if (inSeason()) { const n = changedSet(matches).count; return n + " " + plural(n, "zmieniony mecz", "zmienione mecze", "zmienionych meczów"); }
+  const n = breaksOf(venues(matches)).total; return n + " " + plural(n, "przerwa", "przerwy", "przerw");
+}
+function commitVersion() {  // po każdym udanym ułożeniu: zapis wersji, do której można wrócić
+  const d = S.committed ? diffState(S.committed.data, S.committed.notes || {}, S.data, S.notes) : null;
+  let label = "Pierwsze ułożenie";
+  if (S.versions.length) label = d && d.total ? [].concat(d.added.map((x) => "Dodano: " + x), d.removed.map((x) => "Usunięto: " + x), d.opts.map((x) => "Opcja: " + x)).join("; ") : "Ponowne ułożenie, warunki bez zmian";
+  const v = { no: S.versions.reduce((m, x) => Math.max(m, x.no), 0) + 1, created: new Date().toISOString(), label, summary: bigText(S.result.matches), key: stateKey(S.data),
+              snapshot: clone({ data: S.data, notes: S.notes, newIds: [...S.newIds], result: { matches: S.result.matches } }) };
+  S.versions.push(v); S.versionNo = v.no; S.committed = clone({ data: S.data, notes: S.notes, newIds: [...S.newIds] }); S.lastAdded = null; S.stale = false;
+  if (!S.doc.preset) storeVersion(S.doc.id, v);
+}
+function storeVersion(sid, v) {
+  return persistNow().then(() => api("/api/versions/add", { schedule: sid, version: { created: v.created, label: v.label, summary: v.summary, key: v.key, snapshot: v.snapshot } }))
+    .then((r) => { v.id = r.id; document.body.dataset.versions = String(S.versions.length); })
+    .catch((e) => { const el = $("#err"); el.style.display = "block"; el.textContent = "Nie udało się zapisać wersji: " + e.message; });
+}
+function applySnapshot(snap, v) {
+  const s = clone(snap);
+  S.data = s.data; S.notes = s.notes || {}; S.newIds = new Set(s.newIds || []); S.result = { status: "FEASIBLE", matches: s.result.matches };
+  S.committed = clone({ data: s.data, notes: S.notes, newIds: s.newIds || [] }); S.versionNo = v.no;
+  S.prev = null; S.check = null; S.status = "idle"; S.stale = false; S.conflict = []; S.repair = null; S.live = null; S.lastAdded = null;
+  if (S.view === "history") S.view = "schedule";
+  render(); window.scrollTo(0, 0);
+}
+function restoreVersion(no) {
+  const v = S.versions.find((x) => x.no === no); if (!v) return;
+  if (v.snapshot) return applySnapshot(v.snapshot, v);
+  api("/api/version?id=" + v.id).then((r) => { v.snapshot = r.snapshot; applySnapshot(r.snapshot, v); })
+    .catch((e) => { const el = $("#err"); el.style.display = "block"; el.textContent = "Nie udało się wczytać wersji: " + e.message; });
+}
+function pendingHtml() {  // lista zmian, które czekają na "Przelicz"
+  if (S.status === "running" || S.status === "infeasible" || !isDirty()) return "";
+  const d = pendingDiff(), same = S.versions.slice().reverse().find((v) => v.key === stateKey(S.data));
+  let html = '<div class="note row pending" id="pending"><div><b>' + (d ? "Zmiany czekają na przeliczenie" : (inSeason() ? "Są nowe warunki" : "Warunki zmieniły się od ostatniego liczenia")) + "</b>";
+  if (d) html += "<ul>" + d.added.map((x) => '<li class="add">Dodano: ' + esc(x) + "</li>").join("") + d.removed.map((x) => '<li class="del">Usunięto: ' + esc(x) + "</li>").join("") + d.opts.map((x) => "<li>Opcja: " + esc(x) + "</li>").join("") + "</ul>";
+  else html += " Terminarz poniżej jeszcze ich nie uwzględnia.";
+  return html + '</div><div class="actions">' + (same ? '<button class="btn small" data-restore="' + same.no + '">Przywróć wersję ' + same.no + ": te same warunki</button>" : "")
+    + (d ? '<button class="btn small" data-act="undoAll">Cofnij zmiany</button>' : "") + '<button class="btn primary small" data-act="solve">' + (inSeason() ? "Przelicz zmiany" : "Przelicz") + "</button></div></div>";
+}
+function historyHtml() {
+  if (!S.versions.length) return '<div class="card empty"><b>Historia jest jeszcze pusta</b>Każde ułożenie terminarza zapisuje tu wersję: warunki i gotowy terminarz. Do każdej można wrócić.</div>';
+  let html = '<div class="card" id="history"><div class="grp-head"><h2>Historia wersji</h2><span>' + S.versions.length + '</span></div><div class="sub">Wersja to ułożony terminarz razem z warunkami, dla których powstał. Przywrócenie cofa i warunki, i terminarz.'
+    + (S.doc.preset ? " W presecie historia istnieje tylko do zamknięcia: zapisz go jako własny, żeby ją zachować." : "") + '</div><div class="versions">';
+  for (const v of S.versions.slice().reverse()) {
+    const cur = v.no === S.versionNo && !isDirty(), when = new Date(v.created);
+    html += '<div class="ver' + (cur ? " cur" : "") + '"><div class="no">Wersja ' + v.no + '</div><div class="what"><b>' + esc(v.summary) + '</b><span class="d">' + esc(v.label) + '</span><span class="d">'
+      + (isNaN(when) ? "" : when.toLocaleDateString("pl-PL") + ", " + when.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" })) + "</span></div>"
+      + (cur ? '<span class="chip ok">Obecna</span>' : '<button class="btn small" data-restore="' + v.no + '">Przywróć</button>') + "</div>";
+  }
+  return html + "</div></div>";
+}
+
+// ---------------------------------------------------------------- wiele terminarzy: lista, zapis, presety
+const newId = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID() : "t-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+function docPayload() {
+  return { id: S.doc.id, name: S.doc.name, season: S.doc.season || "", updated: new Date().toISOString(), data: S.data, notes: S.notes,
+           newIds: [...S.newIds], result: S.result ? { matches: S.result.matches } : null, committed: S.committed, versionNo: S.versionNo,
+           stale: !!S.result && (isDirty() || !["feasible", "idle"].includes(S.status)) };
+}
+let saveTimer = null;
+function persistNow() {
+  clearTimeout(saveTimer); saveTimer = null;
+  if (!S.doc || S.doc.preset || !S.data) return Promise.resolve();
+  const doc = docPayload();
+  return api("/api/schedules/save", { doc }).then(() => { S.docs = [Object.assign({}, doc, { versions: S.versions.length })].concat(S.docs.filter((d) => d.id !== doc.id)); document.body.dataset.saved = doc.updated;
+      $("#saved").textContent = "Zapisano " + new Date(doc.updated).toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }); })
+    .catch((e) => { const el = $("#err"); el.style.display = "block"; el.textContent = "Nie udało się zapisać terminarza: " + e.message; });
+}
+function persist() { if (!S.doc || S.doc.preset) return; clearTimeout(saveTimer); saveTimer = setTimeout(persistNow, 400); }
+function openDoc(doc) {
+  S.doc = { id: doc.id, name: doc.name, season: doc.season || "", preset: false }; loadData(doc.data, doc);
+  api("/api/versions?schedule=" + doc.id).then((list) => { if (S.doc && S.doc.id === doc.id) { S.versions = list; render(); } }).catch(() => {});
+}
+function openPreset(s) { S.doc = { preset: true, name: s.title, season: "" }; loadData(s.data); }
+function goHome() {
+  if (S.status === "running") { api("/api/cancel", {}); S.jobId = null; S.status = "idle"; S.live = null; }
+  persistNow().then(() => { S.screen = "home"; S.confirmDel = null; S.homeError = ""; render(); window.scrollTo(0, 0); });
+}
+function summary(data, result) {
+  const n = data.teams.length, legs = data.legs || 1; let c = 0;
+  for (const f of KINDS.concat(["new_tv_picks"])) c += (data[f] || []).length;
+  return n + " " + plural(n, "drużyna", "drużyny", "drużyn") + ", " + (legs === 2 ? "dwie rundy" : "jedna runda") + ", " + c + " " + plural(c, "warunek", "warunki", "warunków");
+}
+function renderHome() {
+  let html = S.homeError ? '<div class="note err" id="homeErr">' + esc(S.homeError) + "</div>" : "";
+  html += '<section><div class="sec-head"><h2>Moje terminarze</h2><span class="sub">Zapisują się same po każdej zmianie.</span></div>';
+  if (!S.docs.length) html += '<div class="card empty"><b>Nie masz jeszcze żadnego terminarza</b>Utwórz nowy, wczytaj plik z danymi albo otwórz gotowy preset poniżej.</div>';
+  else {
+    html += '<div class="tiles" id="myDocs">';
+    for (const d of S.docs) {
+      const when = new Date(d.updated), okDate = !isNaN(when);
+      html += '<div class="tile"><h3>' + esc(d.name) + "</h3>" + (d.season ? '<div class="sub">Sezon ' + esc(d.season) + "</div>" : "") + "<div>" + summary(d.data) + (d.versions ? ", " + d.versions + " " + plural(d.versions, "wersja", "wersje", "wersji") : "") + "</div>"
+        + (d.result ? (d.stale ? '<span class="chip bad">Terminarz sprzed ostatniej zmiany warunków</span>' : '<span class="chip ok">Terminarz ułożony</span>') : '<span class="chip">Terminarz jeszcze nieułożony</span>') + '<div class="sub">' + (okDate ? "Zmieniony " + when.toLocaleDateString("pl-PL") + ", " + when.toLocaleTimeString("pl-PL", { hour: "2-digit", minute: "2-digit" }) + "." : "") + '</div><div class="grow"></div><div class="actions">'
+        + '<button class="btn primary" data-open="' + esc(d.id) + '">Otwórz</button>'
+        + (S.confirmDel === d.id ? '<button class="btn" data-del-doc="' + esc(d.id) + '" style="color:var(--red);border-color:var(--red)">Na pewno usunąć?</button>' : '<button class="btn quiet" data-ask-del="' + esc(d.id) + '">Usuń</button>') + "</div></div>";
+    }
+    html += "</div>";
+  }
+  html += '</section><section><div class="sec-head"><h2>Presety</h2><span class="sub">Gotowe dane przykładowe. Zmiany w presecie nie zapisują się, dopóki nie zapiszesz go jako własnego terminarza.</span></div><div class="tiles" id="presets">';
+  for (const s of S.scenarios) html += '<div class="tile preset"><span class="tag preset">Preset</span><h3>' + esc(s.title) + "</h3><div>" + esc(s.about) + '</div><div class="sub">' + summary(s.data) + '</div><div class="grow"></div><div class="actions"><button class="btn" data-preset="' + esc(s.id) + '">Otwórz preset</button></div></div>';
+  $("#home").innerHTML = html + "</div></section>";
+}
+
+// ---------------------------------------------------------------- okno: nowy terminarz i ustawienia ligi
+function openDocForm(edit) {
+  const d = edit ? S.data : null, names = d ? d.teams : Array.from({ length: 16 }, (_, i) => "Drużyna " + (i + 1));
+  $("#dlgBody").innerHTML = "<h2>" + (edit ? "Ustawienia terminarza" : "Nowy terminarz") + '</h2><div class="grid2">'
+    + '<label class="field"><span>Liga</span><input type="text" id="dName" maxlength="60" placeholder="np. Ekstraklasa" value="' + esc(edit ? S.doc.name : "") + '"></label>'
+    + '<label class="field"><span>Sezon</span><input type="text" id="dSeason" maxlength="20" placeholder="np. 2026/27" value="' + esc(edit ? S.doc.season : "") + '"></label>'
+    + '<label class="field"><span>Liczba drużyn</span><input type="number" id="dCount" min="2" max="40" value="' + names.length + '"></label>'
+    + (edit ? "" : '<label class="field"><span>Liczba rund</span><select id="dLegs"><option value="1">1</option><option value="2">2 (wiosna jest lustrem jesieni)</option></select></label>') + "</div>"
+    + '<label class="field"><span>Drużyny, jedna w wierszu</span><textarea id="dTeams" spellcheck="false">' + esc(names.join("\n")) + "</textarea></label>"
+    + '<div class="sub" id="dInfo"></div><div class="note err" id="fErr" hidden></div><div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-act="closeDlg">Anuluj</button>'
+    + '<button class="btn primary" type="button" data-act="saveDoc" data-edit="' + (edit ? 1 : "") + '">' + (edit ? "Zapisz" : "Utwórz terminarz") + "</button></div>";
+  const dlg = $("#dlg"); if (!dlg.open) dlg.showModal(); docInfo();
+  if (edit) $("#dInfo").textContent += " Wiersz odpowiada drużynie: nowa nazwa w wierszu zmienia ją we wszystkich warunkach i meczach, więc nie zmieniaj kolejności wierszy.";
+}
+const teamLines = () => $("#dTeams").value.split("\n").map((x) => x.trim()).filter(Boolean);
+function docInfo() {
+  const n = teamLines().length, R = n % 2 ? n : n - 1;
+  $("#dInfo").textContent = n < 2 ? "" : n + " " + plural(n, "drużyna", "drużyny", "drużyn") + ": " + R + " kolejek w rundzie." + (n % 2 ? " Liczba nieparzysta, więc w każdej kolejce jedna drużyna pauzuje." : "");
+}
+function renameTeams(map) {
+  const f = (t) => (t in map ? map[t] : t), d = S.data;
+  d.teams = d.teams.map(f);
+  for (const c of conds()) {
+    const it = c.item;
+    if (it.teams) it.teams = it.teams.map(f);
+    if (it.team) it.team = f(it.team);
+    if (it.home) it.home = f(it.home);
+    if (it.matches) it.matches = it.matches.map((p) => p.map(f));
+  }
+  for (const list of [d.previous_schedule, S.result && S.result.matches, S.prev]) for (const m of list || []) { m.home = f(m.home); m.away = f(m.away); }
+  if (S.committed) {  // punkt odniesienia dostaje te same nazwy, inaczej każda zmiana nazwy wyglądałaby jak zmiana warunków
+    const cd = S.committed.data; cd.teams = cd.teams.map(f);
+    for (const c of condsOf(cd)) {
+      const it = c.item;
+      if (it.teams) it.teams = it.teams.map(f);
+      if (it.team) it.team = f(it.team);
+      if (it.home) it.home = f(it.home);
+      if (it.matches) it.matches = it.matches.map((p) => p.map(f));
+    }
+    for (const m of cd.previous_schedule || []) { m.home = f(m.home); m.away = f(m.away); }
+  }
+}
+function saveDocForm(edit) {
+  const fail = (msg) => { const e = $("#fErr"); e.hidden = false; e.textContent = msg; };
+  const name = $("#dName").value.trim(), season = $("#dSeason").value.trim(), names = teamLines();
+  if (!name) return fail("Podaj nazwę ligi.");
+  if (names.length < 2) return fail("Liga potrzebuje co najmniej dwóch drużyn.");
+  if (new Set(names).size !== names.length) return fail("Nazwy drużyn muszą być różne.");
+  if (!edit) {
+    S.doc = { id: newId(), name, season, preset: false };
+    $("#dlg").close();
+    loadData({ teams: names, legs: Number($("#dLegs").value), max_streak: 3, allow_byes: names.length % 2 === 1, scored: ["K5"] });
+    return;
+  }
+  if (names.length !== teams().length) {
+    if (conds().length || inSeason()) return fail("Żeby zmienić liczbę drużyn, najpierw usuń warunki. Same nazwy można zmieniać zawsze.");
+    S.data.teams = names; S.data.allow_byes = names.length % 2 === 1; S.result = null; S.prev = null; S.status = "idle"; S.committed = null; S.versionNo = null;
+  } else { const map = {}; teams().forEach((t, i) => { map[t] = names[i]; }); renameTeams(map); }
+  S.doc.name = name; S.doc.season = season; $("#dlg").close(); render();
+}
+function nextId(prefix) {
+  const used = new Set(conds().map((c) => c.item.id));
+  let n = 1;
+  while (used.has(prefix + n)) n++;
+  return prefix + n;
+}
+const roundsText = (rs) => (rs.length === 1 ? "w kolejce " + rs[0] : "w kolejkach " + rs.join(", "));
+function describe(c) {
+  const d = c.item;
+  switch (c.field) {
+    case "tv_picks": case "new_tv_picks": {
+      const what = d.id[0] === "P" ? "Przełożenie meczu" : (c.field === "new_tv_picks" ? "Nowy wybór telewizji" : "Telewizja");
+      return what + ": " + d.teams[0] + " – " + d.teams[1] + " w kolejce " + d.round + (d.home ? ", gospodarz: " + d.home : "");
+    }
+    case "security_pairs": return d.teams[0] + " i " + d.teams[1] + " nie grają u siebie w tej samej kolejce";
+    case "security_groups": return "Z grupy " + d.teams.join(", ") + " najwyżej " + d.max_home + " gra u siebie w kolejce";
+    case "home_forbidden": return d.team + " nie gra u siebie " + roundsText(d.rounds);
+    case "home_required": return d.team + " gra u siebie " + roundsText(d.rounds);
+    case "forbidden_match": return d.teams[0] + " i " + d.teams[1] + " nie grają ze sobą " + roundsText(d.rounds);
+    case "separated_matches": return "Mecze " + d.matches[0].join(" – ") + " i " + d.matches[1].join(" – ") + " co najmniej " + d.min_gap + " kolejek od siebie";
+  }
+  return d.id;
+}
+function parts(c) {  // [kogo dotyczy, co ma być spełnione]: do listy warunków w panelu bocznym
+  const d = c.item;
+  switch (c.field) {
+    case "tv_picks": case "new_tv_picks":
+      return [d.teams[0] + " – " + d.teams[1], (d.id[0] === "P" ? "przełożony do kolejki " : "kolejka ") + d.round + (d.home ? ", gospodarz: " + d.home : "")];
+    case "security_pairs": return [d.teams[0] + " i " + d.teams[1], "nie grają u siebie w tej samej kolejce"];
+    case "security_groups": return [d.teams.join(", "), "najwyżej " + d.max_home + " gra u siebie w kolejce"];
+    case "home_forbidden": return [d.team, "nie gra u siebie " + roundsText(d.rounds)];
+    case "home_required": return [d.team, "gra u siebie " + roundsText(d.rounds)];
+    case "forbidden_match": return [d.teams[0] + " i " + d.teams[1], "nie grają ze sobą " + roundsText(d.rounds)];
+    case "separated_matches": return [d.matches[0].join(" – ") + " oraz " + d.matches[1].join(" – "), "co najmniej " + d.min_gap + " kolejek odstępu"];
+  }
+  return [d.id, ""];
+}
+function removeCond(id) {
+  for (const field of KINDS.concat(["new_tv_picks"])) if (S.data[field]) S.data[field] = S.data[field].filter((x) => x.id !== id);
+  delete S.notes[id]; S.newIds.delete(id);
+  S.conflict = []; S.repair = null; S.stale = true;
+  if (S.status === "infeasible" || S.status === "unknown" || S.status === "invalid") S.status = "idle";
+}
+function addCond(field, item, note) {
+  if (inSeason() && field === "tv_picks") field = "new_tv_picks";
+  (S.data[field] = S.data[field] || []).push(item);
+  if (note) S.notes[item.id] = note;
+  if (inSeason()) S.newIds.add(item.id);
+  S.lastAdded = item.id; S.stale = true; S.conflict = []; S.repair = null;
+  if (S.status === "infeasible" || S.status === "unknown" || S.status === "invalid") S.status = "idle";
+}
+
+// ---------------------------------------------------------------- terminarz: przerwy, zmiany, kody
+function shown() { return S.live || S.result; }
+function venues(matches) {  // drużyna -> {kolejka: {home, opp}}
+  const v = {}; for (const t of teams()) v[t] = {};
+  for (const m of matches) { v[m.home][m.round] = { home: true, opp: m.away }; v[m.away][m.round] = { home: false, opp: m.home }; }
+  return v;
+}
+function breaksOf(v) {
+  const out = {}; let total = 0;
+  for (const t of teams()) { out[t] = new Set(); for (let r = 2; r <= rounds(); r++) if (v[t][r] && v[t][r - 1] && v[t][r].home === v[t][r - 1].home) { out[t].add(r); total++; } }
+  return { per: out, total };
+}
+function baseline() { return inSeason() ? S.data.previous_schedule : S.prev; }
+function changedSet(matches) {
+  const base = baseline(); if (!base) return { set: new Set(), count: 0 };
+  const before = new Set(base.map(key)), now = new Set(matches.map(key));
+  let set = new Set(matches.filter((m) => !before.has(key(m))).map(key));
+  // Przed sezonem nowy terminarz bywa zupełnie inny: przy ponad 40% zmian oznaczanie każdego meczu tylko zaciemnia.
+  if (!inSeason() && set.size > 0.4 * matches.length) set = new Set();
+  return { set, count: base.filter((m) => !now.has(key(m))).length };
+}
+function tvMap() {
+  const map = {};
+  for (const c of conds()) if (c.field === "tv_picks" || c.field === "new_tv_picks") map[pairKey(...c.item.teams) + "|" + c.item.round] = c.item.id[0] === "P" ? "pin" : "tv";
+  return map;
+}
+function codes() {
+  const out = {}, used = new Set(), all = teams();
+  let cut = 0;  // wspólny początek wszystkich nazw nic nie mówi, więc go pomijamy
+  while (all[0][cut] !== undefined && all.every((t) => t[cut] === all[0][cut])) cut++;
+  if (all.some((t) => !t.slice(cut).replace(/[^\p{L}\p{N}]/gu, ""))) cut = 0;
+  for (const t of all) {
+    const s = t.slice(cut).replace(/[^\p{L}\p{N}]/gu, "").toUpperCase(); let code = s.slice(0, 3), k = 3;
+    while (used.has(code) && k < s.length) code = s.slice(0, 2) + s[k++];
+    let n = 2; while (used.has(code)) code = s.slice(0, 2) + n++;
+    used.add(code); out[t] = code;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- liczenie
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function solve(rules, opts) {
+  if (!S.data) return;
+  // Przełożenie meczu (albo opcja "zachowaj terminarz") przed sezonem: liczymy jak zmianę w sezonie
+  // bez rozegranych kolejek, czyli z najmniejszą liczbą zmienionych meczów. Dwie rundy liczymy zwykle,
+  // bo tryb zmiany w sezonie nie pilnuje lustra.
+  const d0 = pendingDiff(), onlyMoves = !!d0 && d0.total > 0 && !d0.opts.length && d0.addedRaw.concat(d0.removedRaw).every((c) => c.item.id[0] === "P");
+  const minimal = !inSeason() && !!S.result && (S.data.legs || 1) === 1 && !!((opts && opts.minimal) || S.keep || onlyMoves) && !(rules || []).includes("K21");
+  S.minimalRun = minimal;
+  S.prev = S.result ? S.result.matches : null;
+  S.status = "running"; S.cancelled = false; S.flash = ""; S.flashOk = false; S.live = null; S.liveStatus = null; S.elapsed = 0; S.reason = ""; S.check = null; S.asked = rules || [];
+  if (!(rules || []).includes("K21")) { S.conflict = []; S.repair = null; }
+  render();
+  try {
+    const start = !inSeason() && !minimal && S.prev ? S.prev : null;
+    const data = !minimal ? S.data : Object.assign({}, S.data, { mode: "in_season", played_rounds: 0, scored: S.data.scored.concat(["K23"]),
+      previous_schedule: S.prev.map((m) => ({ round: m.round, home: m.home, away: m.away })) });
+    const { id } = await api("/api/solve", { data, seconds: S.seconds, rules: rules || [], start });
+    S.jobId = id; poll(id);
+  } catch (e) { S.status = "error"; S.reason = e.message; render(); }
+}
+async function poll(id) {
+  if (S.jobId !== id) return;
+  let snap;
+  try { snap = await api("/api/job?id=" + id); } catch (e) { if (S.jobId === id) { S.status = "error"; S.reason = e.message; render(); } return; }
+  if (S.jobId !== id) return;
+  S.elapsed = snap.elapsed;
+  const res = snap.result;
+  if (snap.running) {
+    if (res && res.status === "FEASIBLE" && res.matches) S.live = res;
+    S.liveStatus = res ? res.status : null;
+    renderMain(); setTimeout(() => poll(id), 300); return;
+  }
+  S.live = null; window.scrollTo(0, 0);
+  const st = res.status, stopped = S.cancelled; S.cancelled = false;
+  if (st === "FEASIBLE") { S.result = res; S.check = snap.check || null; S.status = "feasible"; S.conflict = []; S.repair = null; S.fresh = true; commitVersion(); }
+  else if (st === "INFEASIBLE_PROVEN") { S.status = "infeasible"; S.conflict = res.conflict || []; S.repair = res.repair || null; S.reason = res.reason || ""; S.reduced = snap.reduced !== false; S.repairTried = !!snap.repair_tried; S.conflictKnown = Array.isArray(res.conflict); }
+  else if (st === "INVALID_INPUT") { S.status = "invalid"; S.reason = res.reason || ""; }
+  else if (stopped) { S.status = "idle"; S.flash = "Liczenie przerwane, zanim solver znalazł terminarz. Nic się nie zmieniło."; }
+  else { S.status = "unknown"; S.reason = res.reason || ""; }
+  render();
+}
+
+// ---------------------------------------------------------------- widok: panel boczny
+function renderSide() {
+  const el = $("#side");
+  if (!S.data) { el.innerHTML = ""; return; }
+  const all = conds(); let html = '<button class="btn primary wide" id="add">Dodaj warunek</button>';
+  for (const [title, fields] of GROUPS) {
+    const items = all.filter((c) => fields.includes(c.field));
+    html += '<div class="card"><div class="grp-head"><h2>' + title + "</h2><span>" + items.length + "</span></div>";
+    for (const c of items) {
+      const bad = S.conflict.includes(c.item.id), note = S.notes[c.item.id];
+      const [head, detail] = parts(c);
+      html += '<div class="cond' + (bad ? " bad" : "") + '"><div><b>' + esc(head) + (S.newIds.has(c.item.id) ? ' <span class="tag new">nowy</span>' : "") + '</b><span class="d">' + esc(detail) + "</span>"
+        + (note ? "<small>Powód: " + esc(note) + "</small>" : "") + '</div><button class="x" data-del="' + esc(c.item.id) + '" aria-label="Usuń warunek: ' + esc(describe(c)) + '">×</button></div>';
+    }
+    if (!items.length) html += '<div class="sub">Brak warunków.</div>';
+    html += "</div>";
+  }
+  const sc = S.data.scored, has = (c) => sc.includes(c);
+  html += '<div class="card opts"><div class="grp-head"><h2>Opcje</h2><span>' + teams().length + " drużyn, " + rounds() + " kolejek</span></div>"
+    + (S.doc.preset ? "" : '<button class="btn small wide" data-act="editDoc" style="margin-bottom:10px">Nazwa ligi i drużyny</button>')
+    + '<div class="row"><label for="oLegs">Liczba rund</label><select id="oLegs"' + (inSeason() ? " disabled" : "") + '><option value="1">1</option><option value="2"' + (S.data.legs === 2 ? " selected" : "") + ">2 (lustro)</option></select></div>"
+    + '<div class="row"><label for="oStreak">Najdłuższa seria u siebie albo na wyjeździe</label><input id="oStreak" type="number" min="1" max="9" value="' + (S.data.max_streak || 3) + '"></div>'
+    + '<label class="tg"><span>Jak najmniej przerw</span><input type="checkbox" id="oBreaks"' + (BREAK_CODES.some(has) ? " checked" : "") + "></label>"
+    + '<label class="tg"><span>Bez przerw na początku i końcu sezonu</span><input type="checkbox" id="oK6"' + (has("K6") ? " checked" : "") + "></label>"
+    + '<label class="tg"><span>Równowaga dom–wyjazd w połowach rundy</span><input type="checkbox" id="oK8"' + (has("K8") ? " checked" : "") + "></label>"
+    + (inSeason() ? "" : '<label class="tg"><span>Przy przeliczaniu zmieniaj jak najmniej meczów</span><input type="checkbox" id="oKeep"' + (S.keep ? " checked" : "") + "></label>")
+    + '<div class="row"><label for="oSec">Czas liczenia</label><select id="oSec">' + [3, 5, 10, 20, 60].map((s) => '<option value="' + s + '"' + (s === S.seconds ? " selected" : "") + ">" + s + " s</option>").join("") + "</select></div></div>";
+  el.innerHTML = html;
+}
+
+// ---------------------------------------------------------------- widok: część główna
+function headHtml(res) {
+  if (S.status === "running") {
+    const pct = Math.min(100, Math.round((S.elapsed / S.seconds) * 100));
+    let best = S.liveStatus === "INFEASIBLE_PROVEN" ? "Tych warunków nie da się spełnić razem. Szukam, które z nich się kłócą…"
+      : (S.result ? "Szukam terminarza dla zmienionych warunków. Poprzedni zostaje, dopóki nie znajdę nowego." : "Szukam pierwszego terminarza…");
+    if (S.live) best = inSeason() || S.minimalRun ? "Najlepszy dotąd: " + changedSet(S.live.matches).count + " zmienionych meczów." : "Najlepszy dotąd: " + ((n) => n + " " + plural(n, "przerwa", "przerwy", "przerw"))(breaksOf(venues(S.live.matches)).total) + ".";
+    return '<div class="head"><div class="big">Liczę…</div><div class="sub" id="liveText">' + best + " " + S.elapsed.toFixed(1).replace(".", ",") + " s z " + S.seconds + ' s.</div></div><div class="progress"><i style="width:' + pct + '%"></i></div>';
+  }
+  if (!res) return "";
+  if (S.status === "infeasible") return "";
+  const v = venues(res.matches), br = breaksOf(v).total, ch = changedSet(res.matches);
+  let big = br + " " + plural(br, "przerwa", "przerwy", "przerw"), sub = "";
+  const chip = (text, kind) => '<span class="chip' + (kind ? " " + kind : "") + '">' + text + "</span>";
+  if (inSeason()) { big = ch.count + " " + plural(ch.count, "zmieniony mecz", "zmienione mecze", "zmienionych meczów"); sub = chip("Rozegrane kolejki: " + played()) + chip("Przerw w całym sezonie: " + br); }
+  else if (S.status === "feasible" && S.prev) sub = chip("Względem poprzedniego terminarza " + plural(ch.count, "zmienił się", "zmieniły się", "zmieniło się") + " " + ch.count + " " + plural(ch.count, "mecz", "mecze", "meczów"));
+  if (S.status === "feasible") {
+    if (S.check && S.check.verdict === "PASS") sub = chip("Wszystkie warunki spełnione, potwierdzone walidatorem jury", "ok") + sub;
+    else if (S.check && S.check.verdict) sub = chip("Walidator jury: " + esc(S.check.verdict), "bad") + sub;
+    else sub = chip("Walidator jury nie obejmuje tego przypadku, wynik potwierdza sam solver") + sub;
+    sub += chip("Policzono w " + S.elapsed.toFixed(1).replace(".", ",") + " s");
+  } else if (S.status === "idle" && !isDirty()) sub += chip("Ostatnio ułożony terminarz");
+  if (S.versionNo && !isDirty()) sub = chip("Wersja " + S.versionNo) + sub;
+  if (S.focus && !teams().includes(S.focus)) S.focus = "";
+  const pick = '<label class="vh" for="focusTeam">Wyróżnij drużynę</label><select id="focusTeam"><option value="">Wszystkie drużyny</option>' + teams().map((t) => '<option' + (t === S.focus ? " selected" : "") + ">" + esc(t) + "</option>").join("") + "</select>";
+  return '<div class="head"><div class="left"><div class="big" id="bigNumber">' + big + '</div><div class="sub chips">' + sub + "</div></div>" + pick + "</div>";
+}
+const plural = (n, one, few, many) => (n === 1 ? one : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many));
+
+function notesHtml() {
+  let html = "";
+  if (S.flash) html += '<div class="note ' + (S.flashOk ? "ok" : "warn") + '" id="flash">' + esc(S.flash) + "</div>";
+  if (S.status === "error") html += '<div class="note err">Nie udało się uruchomić liczenia: ' + esc(S.reason) + "</div>";
+  if (S.status === "invalid") html += '<div class="note err"><b>Dane są niepoprawne.</b> ' + esc(S.reason) + "</div>";
+  if (S.status === "unknown") html += '<div class="note warn" id="unknown"><b>Nie zdążyłem w ' + S.seconds + " s: nie znalazłem terminarza ani dowodu, że go nie ma.</b> "
+    + (S.result ? "Nic się nie zmieniło, poniżej jest nadal poprzedni terminarz. " : "")
+    + (inSeason() && S.data.legs === 2 ? "Zmiana w trakcie sezonu przy dwóch rundach to najcięższy przypadek dla solvera, zwłaszcza w dużej lidze. Spróbuj dłuższego czasu liczenia albo cofnij ostatni warunek."
+       : "Zwiększ czas liczenia w opcjach i spróbuj ponownie.")
+    + (() => { const c = conds().find((x) => x.item.id === S.lastAdded); return c ? '<div class="actions" style="margin-top:10px"><button class="btn small" data-undo="' + esc(c.item.id) + '">Cofnij ostatni warunek: ' + esc(describe(c)) + "</button></div>" : ""; })() + "</div>";
+  if (S.status === "infeasible") html += conflictHtml();
+  html += pendingHtml();
+  if (S.check && S.check.verdict && S.check.errors && S.check.errors.length && S.status === "feasible")
+    html += '<div class="note warn">Walidator jury zgłasza: ' + S.check.errors.map(esc).join("; ") + "</div>";
+  return html;
+}
+function conflictHtml() {
+  const all = conds(), items = S.conflict.map((id) => all.find((c) => c.item.id === id) || { id });
+  let html = '<div class="conflict" id="conflict">';
+  const undo = S.committed && S.result ? '<button class="btn" data-act="undoAll">Cofnij zmiany i wróć do poprzednich warunków</button>' : "";
+  if (!items.length) {
+    html += "<h2>Terminarza nie da się ułożyć</h2><div>" + (S.conflictKnown ? "Sprzeczność wynika z samych reguł ligi i ustawień w opcjach (na przykład limitu meczów z rzędu), a nie z pojedynczych warunków. "
+      : "Solver udowodnił, że terminarz nie istnieje, ale nie zdążył wskazać, które warunki się kłócą. Zwiększ czas liczenia w opcjach i przelicz ponownie. ") + esc(S.reason) + "</div>"
+      + (undo ? '<div class="actions">' + undo + "</div>" : "") + "</div>";
+    return html;
+  }
+  html += "<h2>" + (items.length === 1 ? "Tego warunku nie da się spełnić" : "Tych " + items.length + " warunków nie da się spełnić razem") + "</h2><ol>";
+  for (const c of items) {
+    if (!c.item) { html += "<li><div><span>Reguła " + esc(c.id) + "</span></div></li>"; continue; }
+    const note = S.notes[c.item.id];
+    html += "<li><div><span>" + esc(describe(c)) + "." + (note ? "<small>Powód: " + esc(note) + "</small>" : "") + '</span></div><button class="btn small" data-fix="' + esc(c.item.id) + '">Usuń i przelicz</button></li>';
+  }
+  html += "</ol><div>" + (S.reduced ? "Każdy z nich osobno jest w porządku, ale razem się wykluczają. Usuń albo zmień jeden z nich i przelicz ponownie."
+    : "Wśród tych warunków jest sprzeczność, ale zabrakło czasu, żeby skrócić listę do samych winnych. Zwiększ czas liczenia w opcjach i przelicz ponownie.") + "</div>";
+  if (S.repair) {
+    const names = S.repair.remove.map((id) => { const c = all.find((x) => x.item.id === id); return c ? describe(c) : id; });
+    html += '<div class="note ok row" id="repair"><div><b>' + (S.repair.minimal ? "Najmniejsza naprawa" : "Proponowana naprawa") + ":</b> usuń " + (names.length === 1 ? "warunek" : names.length + " warunki") + ": " + names.map(esc).join("; ") + '. Wtedy terminarz istnieje.</div><button class="btn dark small" data-act="applyRepair">Zastosuj naprawę</button></div>';
+  } else if ((S.asked || []).includes("K21")) {
+    html += '<div class="note">' + (S.repairTried ? "Nie znalazłem naprawy przez usunięcie wyborów telewizji albo par bezpieczeństwa." : "Zabrakło czasu na szukanie naprawy. Zwiększ czas liczenia w opcjach i spróbuj ponownie.") + "</div>";
+  } else html += '<div class="actions"><button class="btn dark" data-act="repair">Zaproponuj naprawę</button>' + undo + "</div>";
+  if (undo && (S.repair || (S.asked || []).includes("K21"))) html += '<div class="actions">' + undo + "</div>";
+  return html + "</div>";
+}
+
+function scheduleHtml(res) {
+  const tv = tvMap(), ch = changedSet(res.matches).set, R = rounds(), p = played();
+  const by = {}; for (const m of res.matches) (by[m.round] = by[m.round] || []).push(m);
+  const drag = S.status !== "running";
+  const L = teams().length % 2 ? teams().length : teams().length - 1, leg = (x) => Math.ceil(x / L), moving = {}, ghosts = {};
+  for (const c of conds()) {  // wybór telewizji albo przełożenie, którego obecny terminarz jeszcze nie spełnia
+    if (c.field !== "tv_picks" && c.field !== "new_tv_picks") continue;
+    const m = res.matches.find((x) => pairKey(x.home, x.away) === pairKey(...c.item.teams) && leg(x.round) === leg(c.item.round));
+    if (m && m.round !== c.item.round && S.status !== "running") { moving[key(m)] = c.item.round; (ghosts[c.item.round] = ghosts[c.item.round] || []).push(m); }
+  }
+  let html = '<div class="rounds" id="rounds">';
+  for (let r = 1; r <= R; r++) {
+    const locked = r <= p;
+    html += '<div class="round' + (locked ? " played" : "") + '" data-round="' + r + '"><h3><span>Kolejka ' + r + "</span>" + (locked ? '<span class="tag lock">rozegrana</span>' : "") + "</h3>";
+    for (const m of by[r] || []) {
+      const mark = tv[pairKey(m.home, m.away) + "|" + r], changed = ch.has(key(m));
+      const lit = S.focus ? (m.home === S.focus || m.away === S.focus ? " focus" : " dim") : "", away = moving[key(m)];
+      html += '<div role="button" tabindex="0" class="match' + (changed ? " chg" + (S.fresh ? " fresh" : "") : "") + lit + (away ? " moving" : "") + '"' + (drag && !locked ? ' draggable="true"' : "") + ' data-home="' + esc(m.home) + '" data-away="' + esc(m.away) + '" data-r="' + r + '"><span><b>' + esc(m.home) + "</b> – " + esc(m.away) + "</span>"
+        + (mark || changed || away ? '<span class="tags">' + (mark === "tv" ? '<span class="tag tv">Telewizja</span>' : "") + (mark === "pin" ? '<span class="tag new">Przełożony</span>' : "") + (changed ? '<span class="tag chg">Zmieniony</span>' : "")
+          + (away ? '<span class="tag lock">Do kolejki ' + away + "</span>" : "") + "</span>" : "") + "</div>";
+    }
+    for (const m of ghosts[r] || []) html += '<div class="match ghost"><span><b>' + esc(m.home) + "</b> – " + esc(m.away) + '</span><span class="tags"><span class="tag new">Czeka na przeliczenie</span></span></div>';
+    html += "</div>";
+  }
+  return html + '</div><div class="sub">Pogrubiona drużyna gra u siebie. Mecz można przełożyć: przeciągnij go do innej kolejki albo kliknij.</div>';
+}
+function focusStripHtml(res) {  // sezon wybranej drużyny w jednym pasku
+  if (!S.focus || !teams().includes(S.focus)) return "";
+  const all = venues(res.matches), v = all[S.focus], br = breaksOf(all).per[S.focus], code = codes(), tv = tvMap(); let cells = "", home = 0;
+  for (let r = 1; r <= rounds(); r++) {
+    const c = v[r]; if (c && c.home) home++;
+    cells += '<div class="fs' + (c ? (c.home ? " h" : "") : " bye") + (br.has(r) ? " brk" : "") + (c && tv[pairKey(S.focus, c.opp) + "|" + r] ? " tv" : "")
+      + '" title="' + esc(c ? "Kolejka " + r + ": " + (c.home ? "u siebie z " : "na wyjeździe u ") + c.opp + (br.has(r) ? " (przerwa)" : "") : "Kolejka " + r + ": pauza") + '"><small>' + r + "</small>" + (c ? esc(code[c.opp]) : "–") + "</div>";
+  }
+  return '<div class="card strip" id="strip"><div class="grp-head"><h2>' + esc(S.focus) + ": cały sezon</h2><span>" + home + " u siebie, " + br.size + " " + plural(br.size, "przerwa", "przerwy", "przerw") + '</span></div><div class="fsrow">' + cells + "</div></div>";
+}
+function matrixHtml(res) {
+  const v = venues(res.matches), br = breaksOf(v), code = codes(), tv = tvMap(), R = rounds(), p = played();
+  const most = Math.max(...teams().map((t) => br.per[t].size)), worst = teams().filter((t) => br.per[t].size === most), clean = teams().filter((t) => !br.per[t].size).length;
+  let html = '<div class="card"><div class="sub" id="mxNote" style="margin-bottom:10px">' + (most ? "Najwięcej przerw: " + esc(worst.slice(0, 4).join(", ")) + (worst.length > 4 ? " i inni" : "") + " (" + most + "). " : "") + "Bez żadnej przerwy: " + clean + " " + plural(clean, "drużyna", "drużyny", "drużyn") + '.</div><div class="matrix-wrap"><table class="mx" id="matrix"><thead><tr><th class="team">Drużyna</th>';
+  for (let r = 1; r <= R; r++) html += "<th>" + r + "</th>";
+  html += "<th>Przerwy</th></tr></thead><tbody>";
+  for (const t of teams()) {
+    html += "<tr" + (S.focus ? ' class="' + (t === S.focus ? "focus" : "dim") + '"' : "") + '><th class="team" scope="row">' + esc(t) + "</th>";
+    for (let r = 1; r <= R; r++) {
+      const c = v[t][r];
+      if (!c) { html += '<td class="bye' + (r <= p ? " played" : "") + '" title="pauza">–</td>'; continue; }
+      const cls = (c.home ? "h" : "a") + (br.per[t].has(r) ? " brk" : "") + (tv[pairKey(t, c.opp) + "|" + r] ? " tv" : "") + (r <= p ? " played" : "");
+      html += '<td class="' + cls + '" title="' + esc(t + ", kolejka " + r + ": " + (c.home ? "u siebie z " : "na wyjeździe u ") + c.opp + (br.per[t].has(r) ? " (przerwa)" : "")) + '">' + esc(code[c.opp]) + "</td>";
+    }
+    html += '<td class="n">' + br.per[t].size + "</td></tr>";
+  }
+  html += '</tbody></table></div><div class="legend"><span><i class="sw" style="background:var(--home);border-color:var(--home)"></i>u siebie</span><span><i class="sw"></i>na wyjeździe</span>'
+    + '<span><i style="width:10px;height:10px;border-radius:50%;background:var(--orange)"></i>przerwa: drugi mecz z rzędu w tym samym miejscu</span><span><i class="sw" style="border-color:var(--amber)"></i>wybór telewizji albo przełożenie</span><span>W polu: skrót rywala.</span></div></div>';
+  return html;
+}
+function seasonHtml() {
+  const R = rounds();
+  if (!inSeason()) {
+    if (!S.result) return '<div class="card empty"><b>Najpierw ułóż terminarz</b>Zmiany w sezonie zaczynają się od gotowego terminarza.</div>';
+    if (isDirty()) return '<div class="card empty"><b>Najpierw przelicz zmiany</b>Sezon zaczyna się od terminarza, który spełnia wszystkie obecne warunki.</div>';
+    let opts = ""; for (let r = 0; r < R; r++) opts += '<option value="' + r + '"' + (r === Math.min(6, R - 1) ? " selected" : "") + ">" + r + "</option>";
+    return '<div class="card"><h2>Sezon już trwa?</h2><p class="sub" style="margin:6px 0 14px">Rozegranych kolejek nie zmieniamy. W pozostałych solver zmienia jak najmniej meczów.' + (S.data.legs === 2 ? " Uwaga: przy dwóch rundach zmiany w sezonie liczą się wyraźnie dłużej, a w dużej lidze solver może nie zdążyć." : "") + '</p><div class="actions" style="align-items:center"><label for="sPlayed">Rozegrane kolejki</label><select id="sPlayed">' + opts + '</select><button class="btn primary" data-act="startSeason">Zacznij od tego terminarza</button></div></div>';
+  }
+  let opts = ""; for (let r = 0; r < R; r++) opts += '<option value="' + r + '"' + (r === played() ? " selected" : "") + ">" + r + "</option>";
+  return '<div class="card"><div class="actions" style="align-items:center;justify-content:space-between"><div class="actions" style="align-items:center"><label for="sPlayed2">Rozegrane kolejki</label><select id="sPlayed2">' + opts + "</select></div>"
+    + '<div class="actions"><button class="btn" data-act="addClosure">Zamknij stadion</button><button class="btn" data-act="addTv">Nowy wybór telewizji</button><button class="btn" data-act="addMove">Przełóż mecz</button><button class="link" data-act="endSeason">Wróć do planowania</button></div></div></div>';
+}
+function renderMain() {
+  const el = $("#main");
+  if (!S.data) { el.innerHTML = notesHtml() + '<div class="card empty"><b>Wybierz przykładowe dane albo wczytaj plik</b>Lista jest u góry po lewej.</div>'; return; }
+  const res = shown();
+  let html = headHtml(res) + notesHtml();
+  if (S.view === "season") html += seasonHtml();
+  if (S.view === "history") { el.innerHTML = html + historyHtml(); return; }
+  if (!res) html += S.status === "running" || S.status === "infeasible" ? "" : '<div class="card empty"><b>Terminarz jeszcze nie jest ułożony</b>Sprawdź warunki po lewej i kliknij „Ułóż terminarz”.</div>';
+  else html += (S.status === "infeasible" ? '<div class="sub">Poniżej ostatni poprawny terminarz, sprzed tej zmiany.</div>' : "") + focusStripHtml(res) + (S.view === "matrix" ? matrixHtml(res) : scheduleHtml(res));
+  el.innerHTML = html;
+}
+function barHeight() { const b = $(S.screen === "home" ? "#barHome" : "#barEdit"); if (b) document.documentElement.style.setProperty("--bar", b.offsetHeight + "px"); }
+window.addEventListener("resize", barHeight);
+function render() {
+  document.body.dataset.screen = S.screen;
+  if (S.screen === "home" || !S.data) { document.body.dataset.screen = "home"; document.title = "Terminarze"; barHeight(); renderHome(); document.body.dataset.status = "home"; document.body.dataset.ready = "1"; return; }
+  $("#docName").textContent = S.doc.name; $("#docMeta").textContent = S.doc.season ? "sezon " + S.doc.season : "";
+  $("#presetTag").hidden = !S.doc.preset; $("#saveCopy").hidden = !S.doc.preset;
+  if (S.doc.preset) $("#saved").textContent = "Zmiany nie są zapisywane"; else if (S.savedFor !== S.doc.id) { $("#saved").textContent = ""; S.savedFor = S.doc.id; }
+  for (const b of document.querySelectorAll(".seg button")) b.setAttribute("aria-pressed", String(b.dataset.view === S.view));
+  $("#go").textContent = S.status === "running" ? "Przerwij" : (S.data && inSeason() ? "Przelicz zmiany" : "Ułóż terminarz");
+  $("#go").disabled = !S.data; $("#csv").disabled = !S.result;
+  renderSide(); renderMain();
+  document.body.dataset.status = S.status; document.body.dataset.ready = "1"; barHeight(); S.fresh = false;
+  document.title = S.doc.name + (S.doc.season ? " " + S.doc.season : "") + " – Terminarz ligi";
+  const hb = $('.seg button[data-view="history"]'); if (hb) hb.innerHTML = "Historia" + (S.versions.length ? '<span class="cnt">' + S.versions.length + "</span>" : "");
+  if (S.status !== "running") persist();
+}
+
+// ---------------------------------------------------------------- okno: nowy warunek
+const FORMS = {
+  tv: { title: "Telewizja", season: true },
+  closed: { title: "Stadion zamknięty", season: true },
+  move: { title: "Przełożenie meczu", season: true },
+  required: { title: "Mecz u siebie" },
+  pair: { title: "Para bezpieczeństwa" },
+  group: { title: "Grupa bezpieczeństwa" },
+  forbid: { title: "Zakaz meczu" },
+  gap: { title: "Odstęp meczów" },
+};
+function sel(id, label, options, value) {
+  return '<label class="vh" for="' + id + '">' + label + '</label><select id="' + id + '">' + options.map((o) => { const [v, t] = Array.isArray(o) ? o : [o, o]; return '<option value="' + esc(v) + '"' + (String(v) === String(value) ? " selected" : "") + ">" + esc(t) + "</option>"; }).join("") + "</select>";
+}
+function openForm(type, preset) {
+  preset = preset || {};
+  const T = teams(), first = played() + 1, rs = []; for (let r = first; r <= rounds(); r++) rs.push(r);
+  const a = preset.a || T[0], b = preset.b || T[1];
+  const types = Object.keys(FORMS).filter((k) => (!inSeason() || FORMS[k].season) && (T.length >= 4 || (k !== "gap" && k !== "group")));
+  let body = "";
+  if (type === "tv") body = "<span>Telewizja chce meczu</span>" + sel("fA", "Pierwsza drużyna", T, a) + "<span>z</span>" + sel("fB", "Druga drużyna", T, b) + "<span>w kolejce</span>" + sel("fR", "Kolejka", rs, preset.r) + "<span>gospodarz:</span>" + sel("fH", "Gospodarz", [["", "dowolny"], ["A", "pierwsza drużyna"], ["B", "druga drużyna"]], "");
+  if (type === "move") body = "<span>Mecz</span>" + sel("fA", "Pierwsza drużyna", T, a) + "<span>z</span>" + sel("fB", "Druga drużyna", T, b) + "<span>ma się odbyć w kolejce</span>" + sel("fR", "Kolejka", rs, preset.r);
+  if (type === "closed") body = sel("fA", "Drużyna", T, a) + "<span>nie może grać u siebie w kolejce</span>" + sel("fR", "Kolejka", rs, preset.r);
+  if (type === "required") body = sel("fA", "Drużyna", T, a) + "<span>musi grać u siebie w kolejce</span>" + sel("fR", "Kolejka", rs, preset.r);
+  if (type === "pair") body = sel("fA", "Pierwsza drużyna", T, a) + "<span>i</span>" + sel("fB", "Druga drużyna", T, b) + "<span>nie grają u siebie w tej samej kolejce</span>";
+  if (type === "group") body = '<span>Z tych drużyn:</span><div class="checks">' + T.map((t) => '<label><input type="checkbox" name="fG" value="' + esc(t) + '">' + esc(t) + "</label>").join("") + "</div><span>najwyżej</span>" + sel("fK", "Limit gospodarzy", [0, 1, 2, 3, 4, 5], 2) + "<span>gra u siebie w tej samej kolejce</span>";
+  if (type === "forbid") body = sel("fA", "Pierwsza drużyna", T, a) + "<span>i</span>" + sel("fB", "Druga drużyna", T, b) + "<span>nie grają ze sobą w kolejce</span>" + sel("fR", "Kolejka", rs, preset.r);
+  if (type === "gap") body = "<span>Mecz</span>" + sel("fA", "Pierwsza drużyna", T, a) + "<span>–</span>" + sel("fB", "Druga drużyna", T, b) + "<span>i mecz</span>" + sel("fC", "Trzecia drużyna", T, T[2]) + "<span>–</span>" + sel("fD", "Czwarta drużyna", T, T[3]) + "<span>co najmniej</span>" + sel("fG", "Odstęp", [2, 3, 4, 5, 6], 3) + "<span>kolejek od siebie</span>";
+  $("#dlgBody").innerHTML = "<h2>Nowy warunek</h2><div class=\"seg\" style=\"flex-wrap:wrap;align-self:flex-start\">" + types.map((k) => '<button type="button" data-form="' + k + '" aria-pressed="' + (k === type) + '">' + FORMS[k].title + "</button>").join("") + "</div>"
+    + '<div class="sentence">' + body + '</div><label class="field"><span>Powód (opcjonalnie, pojawi się w raporcie)</span><input type="text" id="fNote" placeholder="np. koncert na stadionie" maxlength="120"></label>'
+    + '<div class="note err" id="fErr" hidden></div><div class="actions" style="justify-content:flex-end"><button class="btn" type="button" data-act="closeDlg">Anuluj</button><button class="btn primary" type="button" data-act="saveCond" data-type="' + type + '">Dodaj warunek</button></div>';
+  const dlg = $("#dlg"); if (!dlg.open) dlg.showModal();
+}
+function saveForm(type, andSolve) {
+  const val = (id) => { const el = $("#" + id); return el ? el.value : null; };
+  const a = val("fA"), b = val("fB"), r = Number(val("fR")), note = val("fNote").trim();
+  const fail = (msg) => { const e = $("#fErr"); e.hidden = false; e.textContent = msg; };
+  if (b !== null && a === b) return fail("Wybierz dwie różne drużyny.");
+  if (type === "tv") { const h = val("fH"); const item = { id: nextId("TV"), round: r, teams: [a, b] }; if (h) item.home = h === "A" ? a : b; addCond("tv_picks", item, note); }
+  if (type === "move") { pinMatch(a, b, r, null, note); $("#dlg").close(); render(); return; }
+  if (type === "closed") addCond("home_forbidden", { id: nextId("Z"), team: a, rounds: [r] }, note);
+  if (type === "required") addCond("home_required", { id: nextId("W"), team: a, rounds: [r] }, note);
+  if (type === "pair") addCond("security_pairs", { id: nextId("B"), teams: [a, b] }, note);
+  if (type === "group") {
+    const picked = [...document.querySelectorAll("input[name=fG]:checked")].map((x) => x.value), k = Number(val("fK"));
+    if (picked.length < 3) return fail("Grupa potrzebuje co najmniej trzech drużyn. Dla dwóch użyj pary bezpieczeństwa.");
+    if (k >= picked.length) return fail("Limit musi być mniejszy niż liczba drużyn w grupie.");
+    addCond("security_groups", { id: nextId("G"), teams: picked, max_home: k }, note);
+  }
+  if (type === "forbid") addCond("forbidden_match", { id: nextId("F"), teams: [a, b], rounds: [r] }, note);
+  if (type === "gap") {
+    const c = val("fC"), d = val("fD");
+    if (c === d || pairKey(a, b) === pairKey(c, d)) return fail("Wybierz dwa różne mecze.");
+    addCond("separated_matches", { id: nextId("R"), matches: [[a, b], [c, d]], min_gap: Number(val("fG")) }, note);
+  }
+  $("#dlg").close(); render();
+}
+function pinMatch(home, away, round, keepHome, note, quiet) {
+  for (const field of ["tv_picks", "new_tv_picks"])  // wcześniejsze przełożenie tej samej pary zastępujemy
+    for (const it of (S.data[field] || []).slice()) if (it.id[0] === "P" && pairKey(...it.teams) === pairKey(home, away)) removeCond(it.id);
+  const item = { id: nextId("P"), round, teams: [home, away] };
+  if (keepHome) item.home = keepHome;
+  addCond("tv_picks", item, note || "");
+}
+
+// ---------------------------------------------------------------- eksport CSV
+function download(name, rows) {
+  const csv = "\uFEFF" + rows.map((r) => r.map((c) => { const s = String(c); return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(";")).join("\r\n") + "\r\n";
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); S.lastCsv = csv; document.body.dataset.csv = String(rows.length);
+  S.flash = "Pobrano plik " + name + " (" + (rows.length - 1) + " " + plural(rows.length - 1, "wiersz", "wiersze", "wierszy") + ")."; S.flashOk = true; renderMain();
+}
+function exportCsv() {
+  if (!S.result) return;
+  const ms = S.result.matches.slice().sort((x, y) => x.round - y.round), v = venues(ms), br = breaksOf(v), tv = tvMap(), ch = changedSet(ms).set;
+  if (S.view === "matrix") {
+    const head = ["Drużyna"]; for (let r = 1; r <= rounds(); r++) head.push("K" + r); head.push("Przerwy");
+    const rows = [head];
+    for (const t of teams()) { const row = [t]; for (let r = 1; r <= rounds(); r++) { const c = v[t][r]; row.push(c ? (c.home ? "D " : "W ") + c.opp : "pauza"); } row.push(br.per[t].size); rows.push(row); }
+    return download("macierz_dom_wyjazd.csv", rows);
+  }
+  const rows = [["Kolejka", "Gospodarz", "Gość", "Telewizja", "Zmieniony"]];
+  for (const m of ms) rows.push([m.round, m.home, m.away, tv[pairKey(m.home, m.away) + "|" + m.round] === "tv" ? "tak" : "", ch.has(key(m)) ? "tak" : ""]);
+  download("terminarz.csv", rows);
+}
+
+// ---------------------------------------------------------------- zdarzenia
+function setScored(code, on) { const s = new Set(S.data.scored); if (on) s.add(code); else s.delete(code); S.data.scored = [...s]; S.stale = true; }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, .match"); if (!t) return;
+  if (t.dataset.view) { S.view = t.dataset.view; render(); }
+  else if (t.id === "go") { if (S.status === "running") { S.cancelled = true; api("/api/cancel", {}); } else solve(); }
+  else if (t.id === "csv") exportCsv();
+  else if (t.id === "fileBtn") $("#file").click();
+  else if (t.id === "back") goHome();
+  else if (t.id === "saveCopy") {  // wersje z presetu przechodzą do bazy razem z kopią
+    S.doc = { id: newId(), name: S.doc.name + " (kopia)", season: "", preset: false }; render();
+    const sid = S.doc.id; S.versions.reduce((p, v) => p.then(() => storeVersion(sid, v)), Promise.resolve());
+  }
+  else if (t.dataset.act === "newDoc") openDocForm(false);
+  else if (t.dataset.act === "editDoc") openDocForm(true);
+  else if (t.dataset.act === "saveDoc") saveDocForm(!!t.dataset.edit);
+  else if (t.dataset.open) { const d = S.docs.find((x) => x.id === t.dataset.open); if (d) openDoc(d); }
+  else if (t.dataset.preset) { const s = S.scenarios.find((x) => x.id === t.dataset.preset); if (s) openPreset(s); }
+  else if (t.dataset.askDel) { S.confirmDel = t.dataset.askDel; render(); }
+  else if (t.dataset.delDoc) { const id = t.dataset.delDoc; api("/api/schedules/delete", { id }).then(() => { S.docs = S.docs.filter((d) => d.id !== id); S.confirmDel = null; render(); }); }
+  else if (t.id === "add") openForm(inSeason() ? "closed" : "tv");
+  else if (t.dataset.del) { removeCond(t.dataset.del); render(); }
+  else if (t.dataset.undo) { removeCond(t.dataset.undo); S.lastAdded = null; S.status = "idle"; S.stale = !inSeason() ? S.stale : conds().some((c) => S.newIds.has(c.item.id)); render(); }
+  else if (t.dataset.fix) { removeCond(t.dataset.fix); render(); solve(); }
+  else if (t.dataset.form) openForm(t.dataset.form);
+  else if (t.classList.contains("ghost")) return;
+  else if (t.classList.contains("match") && !t.closest(".played") && S.status !== "running") openForm("move", { a: t.dataset.home, b: t.dataset.away });
+  else if (t.dataset.act === "solve") solve();
+  else if (t.dataset.restore) restoreVersion(Number(t.dataset.restore));
+  else if (t.dataset.act === "undoAll") {
+    S.data = clone(S.committed.data); S.notes = clone(S.committed.notes || {}); S.newIds = new Set(S.committed.newIds || []);
+    S.stale = false; S.lastAdded = null; S.conflict = []; S.repair = null; if (S.status !== "feasible") S.status = "idle"; render();
+  }
+  else if (t.dataset.act === "repair") solve(["K21"]);
+  else if (t.dataset.act === "applyRepair") { for (const id of S.repair.remove.slice()) removeCond(id); render(); solve(); }
+  else if (t.dataset.act === "closeDlg") $("#dlg").close();
+  else if (t.dataset.act === "saveCond") saveForm(t.dataset.type);
+  else if (t.dataset.act === "addClosure") openForm("closed");
+  else if (t.dataset.act === "addTv") openForm("tv");
+  else if (t.dataset.act === "addMove") openForm("move");
+  else if (t.dataset.act === "startSeason") {
+    S.data.mode = "in_season"; S.data.played_rounds = Number($("#sPlayed").value);
+    S.data.previous_schedule = S.result.matches.map((m) => ({ round: m.round, home: m.home, away: m.away }));
+    if (!S.data.scored.includes("K23")) S.data.scored.push("K23");
+    // obecny terminarz staje się punktem odniesienia sezonu: nie ma czego przeliczać
+    S.prev = null; S.stale = false; S.status = "idle"; S.committed = clone({ data: S.data, notes: S.notes, newIds: [...S.newIds] }); render();
+  } else if (t.dataset.act === "endSeason") {
+    const dirty = isDirty();
+    S.data.tv_picks = (S.data.tv_picks || []).concat(S.data.new_tv_picks || []);
+    for (const k of ["mode", "played_rounds", "previous_schedule", "new_tv_picks", "change"]) delete S.data[k];
+    S.data.scored = S.data.scored.filter((c) => c !== "K23"); S.newIds = new Set(); S.prev = null; S.stale = dirty; S.view = "schedule";
+    // przeliczony terminarz spełnia te same warunki co w sezonie; nieprzeliczone zmiany zostają do przeliczenia
+    S.committed = S.result && !dirty ? clone({ data: S.data, notes: S.notes, newIds: [] }) : null;
+    render();
+  }
+});
+document.addEventListener("change", (e) => {
+  const t = e.target;
+  if (t.id === "file" && t.files[0]) {
+    const file = t.files[0];
+    file.text().then((txt) => {
+      let data = null; try { data = JSON.parse(txt); } catch (err) { data = null; }
+      if (!validData(data)) { S.homeError = "Plik „" + file.name + "” nie zawiera danych ligi: brakuje listy drużyn (pole „teams”)."; render(); }
+      else { S.homeError = ""; S.doc = { id: newId(), name: file.name.replace(/(\.input)?\.json$/i, ""), season: "", preset: false }; loadData(data); }
+      t.value = "";
+    });
+  }
+  else if (t.id === "dCount") {
+    const n = Math.max(2, Math.min(40, Number(t.value) || 2)), lines = teamLines().slice(0, n);
+    for (let i = lines.length; i < n; i++) lines.push("Drużyna " + (i + 1));
+    $("#dTeams").value = lines.join("\n"); docInfo();
+  }
+  else if (t.id === "oLegs") { S.data.legs = Number(t.value); S.result = null; S.prev = null; S.status = "idle"; S.stale = false; render(); }
+  else if (t.id === "oStreak") { S.data.max_streak = Math.max(1, Number(t.value) || 3); S.stale = true; renderMain(); }
+  else if (t.id === "oBreaks") { for (const c of BREAK_CODES) setScored(c, false); if (t.checked) setScored("K5", true); renderMain(); }
+  else if (t.id === "oK6") { setScored("K6", t.checked); renderMain(); }
+  else if (t.id === "oK8") { setScored("K8", t.checked); renderMain(); }
+  else if (t.id === "oSec") S.seconds = Number(t.value);
+  else if (t.id === "oKeep") S.keep = t.checked;
+  else if (t.id === "focusTeam") { S.focus = t.value; renderMain(); }
+  if (S.screen === "edit" && /^o[A-Z]/.test(t.id || "")) persist();
+  else if (t.id === "sPlayed2") { S.data.played_rounds = Number(t.value); S.stale = true; render(); }
+});
+document.addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("match")) { e.preventDefault(); e.target.click(); } });
+// przeciąganie meczu do innej kolejki
+let dragged = null;
+document.addEventListener("dragstart", (e) => { const m = e.target.closest && e.target.closest(".match"); if (!m) return; dragged = { home: m.dataset.home, away: m.dataset.away, r: Number(m.dataset.r) }; e.dataTransfer.setData("text/plain", m.dataset.home + " – " + m.dataset.away); e.dataTransfer.effectAllowed = "move"; });
+document.addEventListener("dragover", (e) => { const r = e.target.closest && e.target.closest(".round"); if (!r || !dragged || r.classList.contains("played")) return; e.preventDefault(); for (const o of document.querySelectorAll(".round.over")) if (o !== r) o.classList.remove("over"); r.classList.add("over"); });
+document.addEventListener("dragend", () => { dragged = null; for (const o of document.querySelectorAll(".round.over")) o.classList.remove("over"); });
+document.addEventListener("drop", (e) => { const r = e.target.closest && e.target.closest(".round"); if (!r || !dragged) return; e.preventDefault(); const to = Number(r.dataset.round), d = dragged; dragged = null; if (to === d.r || to <= played()) return;
+  const L = teams().length % 2 ? teams().length : teams().length - 1;
+  if (Math.ceil(to / L) !== Math.ceil(d.r / L)) { S.flashOk = false; S.flash = "Mecz można przeciągnąć tylko w obrębie tej samej rundy. W drugiej rundzie ta para gra rewanż z zamienionym gospodarzem."; render(); window.scrollTo(0, 0); return; }
+  S.flash = ""; pinMatch(d.home, d.away, to, d.home, "z kolejki " + d.r); render(); window.scrollTo(0, 0); });
+
+$("#dlgBody").addEventListener("submit", (e) => { e.preventDefault(); const b = $("#dlgBody .btn.primary"); if (b) b.click(); });
+document.addEventListener("click", (e) => { if (S.flash && S.status !== "running" && !e.target.closest("#flash")) { S.flash = ""; S.flashOk = false; } }, true);
+document.addEventListener("input", (e) => { if (e.target.id === "dTeams") { $("#dCount").value = teamLines().length; docInfo(); } });
+Promise.all([api("/api/scenarios"), api("/api/schedules")]).then(([list, docs]) => { S.scenarios = list; S.docs = docs; render(); })
+  .catch((e) => { S.homeError = "Nie udało się wczytać listy terminarzy: " + e.message; render(); });
+</script>
+</body>
+</html>

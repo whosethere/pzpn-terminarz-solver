@@ -16,8 +16,8 @@ Dwa przełączniki strategii K23 są wyłączone w `Dockerfile` (`TERMINARZ_K23_
 (`python -m terminarz.cli`) potrzebuje tych samych zmiennych środowiskowych, żeby zachowywać się
 tak jak obraz.
 
-Sam solver z obrazem Dockera, bez testów i narzędzi. Repozytorium służy do sprawdzenia, czy
-program buduje się i mieści w limitach czasu na innym sprzęcie (np. Apple Silicon).
+Solver z obrazem Dockera i aplikacja operatora. Skrypt `test_mac.sh` sprawdza, czy program
+buduje się i mieści w limitach czasu na danym sprzęcie (np. Apple Silicon).
 
 ## Test w warunkach jury
 
@@ -38,6 +38,18 @@ Na co patrzeć:
 | werdykt | `PASS` w każdym wierszu |
 | 1. plik | 1-3 s: tyle mija do zapisania pierwszej poprawnej odpowiedzi |
 | razem | poniżej limitu; testy K3/K4/K23 kończą po ok. 17 s, bo wykorzystują czas na poprawianie wyniku |
+
+## Aplikacja operatora
+
+```
+uv run python app/server.py              # http://127.0.0.1:8787
+```
+
+Strona w przeglądarce i mały serwer lokalny (tylko biblioteka standardowa Pythona, bez internetu):
+terminarze z wersjami, warunki z raportem sprzeczności, tablica kolejek, macierz dom–wyjazd,
+eksport CSV. Solver jest uruchamiany tak samo jak u jury (`python -m terminarz.cli`), z tymi samymi
+ustawieniami strategii co w obrazie. Opis ekranów i scenariusz pokazu: `app/README.md`.
+Testy aplikacji: `uv run pytest tests/test_app.py`.
 
 ## Jedno uruchomienie
 
