@@ -1,0 +1,603 @@
+{
+ "schema_version": "1.0",
+ "teams": [
+  "Arka",
+  "Baltyk",
+  "Cracovia",
+  "Czarni",
+  "Gwardia",
+  "Hutnik",
+  "Jagiellonia",
+  "Korona",
+  "Lechia",
+  "Motor",
+  "Odra",
+  "Piast",
+  "Stal",
+  "Warta",
+  "Zaglebie",
+  "Znicz"
+ ],
+ "legs": 2,
+ "security_pairs": [
+  {
+   "id": "B0",
+   "teams": [
+    "Stal",
+    "Baltyk"
+   ]
+  },
+  {
+   "id": "B1",
+   "teams": [
+    "Korona",
+    "Cracovia"
+   ]
+  },
+  {
+   "id": "B2",
+   "teams": [
+    "Arka",
+    "Zaglebie"
+   ]
+  },
+  {
+   "id": "B3",
+   "teams": [
+    "Lechia",
+    "Piast"
+   ]
+  }
+ ],
+ "security_groups": [
+  {
+   "id": "G0",
+   "teams": [
+    "Zaglebie",
+    "Cracovia",
+    "Odra",
+    "Piast"
+   ],
+   "max_home": 2
+  }
+ ],
+ "tv_picks": [
+  {
+   "id": "TV0",
+   "round": 1,
+   "teams": [
+    "Warta",
+    "Znicz"
+   ]
+  },
+  {
+   "id": "TV1",
+   "round": 28,
+   "teams": [
+    "Cracovia",
+    "Korona"
+   ]
+  },
+  {
+   "id": "TV2",
+   "round": 23,
+   "teams": [
+    "Czarni",
+    "Piast"
+   ],
+   "home": "Piast"
+  },
+  {
+   "id": "TV3",
+   "round": 12,
+   "teams": [
+    "Zaglebie",
+    "Czarni"
+   ]
+  },
+  {
+   "id": "TV4",
+   "round": 12,
+   "teams": [
+    "Arka",
+    "Stal"
+   ]
+  },
+  {
+   "id": "TV5",
+   "round": 15,
+   "teams": [
+    "Lechia",
+    "Stal"
+   ]
+  },
+  {
+   "id": "TV6",
+   "round": 14,
+   "teams": [
+    "Korona",
+    "Lechia"
+   ]
+  },
+  {
+   "id": "TV7",
+   "round": 3,
+   "teams": [
+    "Korona",
+    "Warta"
+   ],
+   "home": "Warta"
+  },
+  {
+   "id": "TV8",
+   "round": 13,
+   "teams": [
+    "Odra",
+    "Zaglebie"
+   ],
+   "home": "Zaglebie"
+  },
+  {
+   "id": "TV9",
+   "round": 29,
+   "teams": [
+    "Arka",
+    "Motor"
+   ],
+   "home": "Motor"
+  },
+  {
+   "id": "TV10",
+   "round": 19,
+   "teams": [
+    "Stal",
+    "Odra"
+   ]
+  },
+  {
+   "id": "TV11",
+   "round": 18,
+   "teams": [
+    "Baltyk",
+    "Stal"
+   ]
+  },
+  {
+   "id": "TV12",
+   "round": 16,
+   "teams": [
+    "Znicz",
+    "Warta"
+   ],
+   "home": "Znicz"
+  },
+  {
+   "id": "TV13",
+   "round": 28,
+   "teams": [
+    "Odra",
+    "Zaglebie"
+   ]
+  },
+  {
+   "id": "TV14",
+   "round": 4,
+   "teams": [
+    "Piast",
+    "Motor"
+   ]
+  },
+  {
+   "id": "TV15",
+   "round": 30,
+   "teams": [
+    "Hutnik",
+    "Cracovia"
+   ]
+  },
+  {
+   "id": "TV16",
+   "round": 17,
+   "teams": [
+    "Znicz",
+    "Gwardia"
+   ]
+  },
+  {
+   "id": "TV17",
+   "round": 26,
+   "teams": [
+    "Lechia",
+    "Warta"
+   ],
+   "home": "Warta"
+  },
+  {
+   "id": "TV18",
+   "round": 25,
+   "teams": [
+    "Cracovia",
+    "Czarni"
+   ],
+   "home": "Czarni"
+  },
+  {
+   "id": "TV19",
+   "round": 20,
+   "teams": [
+    "Jagiellonia",
+    "Odra"
+   ],
+   "home": "Jagiellonia"
+  },
+  {
+   "id": "TV20",
+   "round": 16,
+   "teams": [
+    "Piast",
+    "Gwardia"
+   ],
+   "home": "Piast"
+  },
+  {
+   "id": "TV21",
+   "round": 13,
+   "teams": [
+    "Warta",
+    "Arka"
+   ]
+  },
+  {
+   "id": "TV22",
+   "round": 17,
+   "teams": [
+    "Odra",
+    "Warta"
+   ],
+   "home": "Warta"
+  },
+  {
+   "id": "TV23",
+   "round": 9,
+   "teams": [
+    "Baltyk",
+    "Lechia"
+   ]
+  },
+  {
+   "id": "TV24",
+   "round": 14,
+   "teams": [
+    "Zaglebie",
+    "Jagiellonia"
+   ]
+  },
+  {
+   "id": "TV25",
+   "round": 19,
+   "teams": [
+    "Czarni",
+    "Arka"
+   ],
+   "home": "Arka"
+  },
+  {
+   "id": "TV26",
+   "round": 16,
+   "teams": [
+    "Czarni",
+    "Baltyk"
+   ]
+  },
+  {
+   "id": "TV27",
+   "round": 17,
+   "teams": [
+    "Stal",
+    "Korona"
+   ],
+   "home": "Korona"
+  }
+ ],
+ "home_forbidden": [
+  {
+   "id": "Z0",
+   "team": "Gwardia",
+   "rounds": [
+    14
+   ]
+  },
+  {
+   "id": "Z1",
+   "team": "Arka",
+   "rounds": [
+    13
+   ]
+  },
+  {
+   "id": "Z2",
+   "team": "Cracovia",
+   "rounds": [
+    29
+   ]
+  },
+  {
+   "id": "Z3",
+   "team": "Piast",
+   "rounds": [
+    25,
+    30
+   ]
+  },
+  {
+   "id": "Z4",
+   "team": "Arka",
+   "rounds": [
+    18
+   ]
+  },
+  {
+   "id": "Z5",
+   "team": "Znicz",
+   "rounds": [
+    8,
+    21
+   ]
+  },
+  {
+   "id": "Z6",
+   "team": "Zaglebie",
+   "rounds": [
+    3,
+    28
+   ]
+  },
+  {
+   "id": "Z7",
+   "team": "Znicz",
+   "rounds": [
+    20,
+    30
+   ]
+  },
+  {
+   "id": "Z8",
+   "team": "Hutnik",
+   "rounds": [
+    22
+   ]
+  },
+  {
+   "id": "Z9",
+   "team": "Jagiellonia",
+   "rounds": [
+    11,
+    17
+   ]
+  },
+  {
+   "id": "Z10",
+   "team": "Zaglebie",
+   "rounds": [
+    22
+   ]
+  },
+  {
+   "id": "Z11",
+   "team": "Cracovia",
+   "rounds": [
+    1,
+    9
+   ]
+  },
+  {
+   "id": "Z12",
+   "team": "Hutnik",
+   "rounds": [
+    23
+   ]
+  },
+  {
+   "id": "Z13",
+   "team": "Baltyk",
+   "rounds": [
+    25,
+    26
+   ]
+  }
+ ],
+ "home_required": [
+  {
+   "id": "N0",
+   "team": "Jagiellonia",
+   "rounds": [
+    22,
+    24
+   ]
+  },
+  {
+   "id": "N1",
+   "team": "Arka",
+   "rounds": [
+    22
+   ]
+  },
+  {
+   "id": "N2",
+   "team": "Jagiellonia",
+   "rounds": [
+    4
+   ]
+  },
+  {
+   "id": "N3",
+   "team": "Hutnik",
+   "rounds": [
+    9,
+    12
+   ]
+  },
+  {
+   "id": "N4",
+   "team": "Warta",
+   "rounds": [
+    17
+   ]
+  },
+  {
+   "id": "N5",
+   "team": "Motor",
+   "rounds": [
+    10
+   ]
+  }
+ ],
+ "forbidden_match": [
+  {
+   "id": "F0",
+   "teams": [
+    "Hutnik",
+    "Gwardia"
+   ],
+   "rounds": [
+    2,
+    4,
+    6,
+    9,
+    10,
+    11,
+    15,
+    16,
+    17,
+    18,
+    22,
+    25,
+    26,
+    27,
+    30
+   ]
+  },
+  {
+   "id": "F1",
+   "teams": [
+    "Jagiellonia",
+    "Czarni"
+   ],
+   "rounds": [
+    3
+   ]
+  },
+  {
+   "id": "F2",
+   "teams": [
+    "Zaglebie",
+    "Odra"
+   ],
+   "rounds": [
+    1,
+    6,
+    12,
+    15,
+    19,
+    20,
+    23,
+    25,
+    26,
+    27,
+    29
+   ]
+  },
+  {
+   "id": "F3",
+   "teams": [
+    "Jagiellonia",
+    "Baltyk"
+   ],
+   "rounds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    7,
+    9,
+    10,
+    14,
+    16,
+    18,
+    19,
+    20,
+    23,
+    24,
+    25,
+    26,
+    27,
+    29,
+    30
+   ]
+  },
+  {
+   "id": "F4",
+   "teams": [
+    "Piast",
+    "Znicz"
+   ],
+   "rounds": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    24,
+    25,
+    28,
+    29,
+    30
+   ]
+  },
+  {
+   "id": "F5",
+   "teams": [
+    "Czarni",
+    "Odra"
+   ],
+   "rounds": [
+    2,
+    7,
+    8,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    25,
+    27,
+    28,
+    30
+   ]
+  }
+ ],
+ "scored": []
+}

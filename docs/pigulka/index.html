@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terminarz ligi — pigułka wiedzy przed jury</title>
+<style>
+:root{
+  --ink:#0E3B2E;        /* ciemna zieleń: tekst i nagłówki */
+  --paper:#FAFBF8;      /* tło */
+  --line:#D5DDD7;
+  --muted:#5B6660;
+  --home:#2F7D4F;       /* u siebie */
+  --home-bg:#E1F0E6;
+  --away:#34569A;       /* na wyjeździe */
+  --away-bg:#E2E8F4;
+  --tv:#F2B705;         /* wybór telewizji */
+  --tv-bg:#FFF4CC;
+  --bad:#C8243A;        /* naruszenie */
+  --bad-bg:#FBE3E6;
+  --cond:"Bahnschrift","DIN Alternate","Barlow Condensed","Roboto Condensed","Arial Narrow",sans-serif;
+  --text:Charter,"Bitstream Charter","Iowan Old Style",Georgia,"DejaVu Serif",serif;
+  --ui:system-ui,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 var(--text);}
+a{color:var(--away)}
+:focus-visible{outline:3px solid var(--tv);outline-offset:2px}
+h1,h2,h3,h4{font-family:var(--cond);font-stretch:condensed;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(2.4rem,5vw,4rem);letter-spacing:-.01em}
+h2{font-size:2.2rem;margin-bottom:.4rem}
+h3{font-size:1.35rem;margin:2rem 0 .5rem}
+h4{font-size:1.1rem;margin:1.2rem 0 .3rem}
+p{margin:.6rem 0}
+code,kbd{font:.88em/1.4 ui-monospace,"Cascadia Mono",Consolas,monospace;background:#EDF1EE;padding:.05em .3em;border-radius:3px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+nav.toc{position:sticky;top:0;height:100vh;overflow:auto;background:var(--ink);color:#E9F1EC;padding:1.4rem 1rem;font-family:var(--ui);font-size:.92rem}
+nav.toc .brand{font-family:var(--cond);font-size:1.3rem;font-weight:700;line-height:1.15;margin-bottom:1.2rem;color:#fff}
+nav.toc ol{list-style:none;padding:0;margin:0;counter-reset:ch}
+nav.toc li{counter-increment:ch;margin:.1rem 0}
+nav.toc a{display:flex;gap:.6rem;color:#CFE0D6;text-decoration:none;padding:.35rem .5rem;border-radius:4px}
+nav.toc a::before{content:counter(ch);font-family:var(--cond);font-weight:700;color:var(--tv);min-width:1.1rem}
+nav.toc a:hover,nav.toc a.on{background:rgba(255,255,255,.1);color:#fff}
+nav.toc .progress{margin-top:1.4rem;font-size:.82rem;color:#A9C2B4}
+main{padding:2.5rem clamp(1rem,4vw,3.5rem) 6rem;max-width:1120px}
+section.ch{padding:3rem 0 2rem;border-top:4px solid var(--ink)}
+section.ch:first-of-type{border-top:0;padding-top:0}
+.chno{font-family:var(--cond);font-weight:700;font-size:1rem;color:var(--muted)}
+.prose{max-width:46rem}
+.lead{font-size:1.2rem;max-width:44rem}
+.kid,.jury,.warn{border-radius:6px;padding:.9rem 1.1rem;margin:1.2rem 0;max-width:46rem}
+.kid{background:var(--tv-bg);border-left:6px solid var(--tv)}
+.kid>b:first-child,.jury>b:first-child,.warn>b:first-child{font-family:var(--cond);font-size:1.05rem;display:block;margin-bottom:.15rem}
+.jury{background:#E8EFEA;border-left:6px solid var(--ink)}
+.warn{background:var(--bad-bg);border-left:6px solid var(--bad)}
+.figure{margin:1.4rem 0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:1rem 1.1rem}
+.figure .cap{font-family:var(--ui);font-size:.85rem;color:var(--muted);margin-top:.5rem}
+table{border-collapse:collapse;font-family:var(--ui);font-size:.9rem;width:100%}
+th,td{border-bottom:1px solid var(--line);padding:.4rem .5rem;text-align:left;vertical-align:top}
+th{font-weight:600;background:#F0F4F1}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.btn{font:600 .9rem var(--ui);border:2px solid var(--ink);background:#fff;color:var(--ink);padding:.4rem .8rem;border-radius:5px;cursor:pointer}
+.btn:hover{background:var(--ink);color:#fff}
+.btn.primary{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.4;cursor:default;background:#fff;color:var(--ink)}
+select,input[type=number]{font:1rem var(--ui);padding:.3rem;border:1px solid var(--line);border-radius:4px}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.pill{display:inline-block;font:600 .78rem var(--ui);padding:.1rem .45rem;border-radius:999px;vertical-align:middle}
+.pill.ok{background:var(--home-bg);color:var(--home)}
+.pill.no{background:var(--bad-bg);color:var(--bad)}
+.pill.mid{background:var(--tv-bg);color:#7A5B00}
+.pill.na{background:#EEE;color:#666}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}
+.cols.four{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.jsonwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+.mini{font-family:var(--ui);font-size:.92rem}
+.legend{display:flex;flex-wrap:wrap;gap:1rem;font:.85rem var(--ui);color:var(--muted);margin:.4rem 0}
+.sw{display:inline-block;width:.9rem;height:.9rem;border-radius:3px;vertical-align:-2px;margin-right:.3rem}
+
+/* hero: tablica kolejek */
+.hero{display:grid;grid-template-columns:minmax(0,1fr);gap:1rem}
+.fixtures{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:6px;overflow-x:auto;padding-bottom:4px}
+.fx-col{background:#fff;border:1px solid var(--line);border-radius:6px;padding:6px}
+.fx-col h4{margin:0 0 6px;font-size:.95rem;text-align:center}
+.fx{font:600 .78rem/1.2 var(--ui);border-radius:4px;padding:6px 4px;margin:4px 0;text-align:center;background:#F0F3F1;color:#9AA59F;min-height:2.6em;display:flex;align-items:center;justify-content:center;transition:background .3s,color .3s}
+.fx.tv{background:var(--tv-bg);color:var(--ink);box-shadow:inset 0 0 0 2px var(--tv)}
+.fx.set{background:var(--home-bg);color:var(--ink)}
+.bignum{font-family:var(--cond);font-weight:700;font-size:2rem;line-height:1}
+
+/* interaktywny terminarz */
+.board{border-collapse:separate;border-spacing:3px;font-family:var(--ui);font-size:.8rem;width:auto}
+.board th,.board td{border:0;padding:0}
+.board th{background:none;font-weight:600;text-align:center;padding:2px 4px}
+.board th.team{text-align:right;padding-right:8px;white-space:nowrap}
+.cell{width:84px;height:40px;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;line-height:1.1;border:2px solid transparent;user-select:none}
+.cell small{font-size:.68rem;opacity:.85}
+.cell.H{background:var(--home-bg);color:var(--home)}
+.cell.A{background:var(--away-bg);color:var(--away)}
+.cell.none{background:var(--bad-bg);color:var(--bad);cursor:default}
+.cell.multi{background:var(--bad);color:#fff}
+.cell.tv{box-shadow:inset 0 0 0 2px var(--tv)}
+.cell.sel{border-color:var(--ink)}
+.cell.brk{position:relative}
+.cell.brk::after{content:"";position:absolute;left:-5px;top:50%;width:7px;height:7px;margin-top:-3.5px;border-radius:50%;background:var(--bad)}
+.verdict{font-family:var(--ui);font-size:.92rem}
+.verdict ul{margin:.3rem 0;padding-left:1.2rem}
+.verdict li{color:var(--bad)}
+.stat{display:inline-block;margin-right:1.2rem}
+.stat b{font-family:var(--cond);font-size:1.6rem;display:block;line-height:1}
+
+/* pasek serii */
+.strip{display:flex;gap:3px;margin:.3rem 0}
+.strip span{width:34px;height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;font:700 .85rem var(--ui);position:relative}
+.strip .H{background:var(--home-bg);color:var(--home)}
+.strip .A{background:var(--away-bg);color:var(--away)}
+.strip .P{background:#EEE;color:#888}
+.strip .b{outline:2px solid var(--bad)}
+.strip .x{background:var(--bad);color:#fff}
+.strip .gap{width:14px;background:none}
+
+/* JSON */
+.json{font:.86rem/1.55 ui-monospace,Consolas,monospace;background:#0F2A22;color:#D9E7DF;border-radius:8px;padding:1rem;overflow-x:auto;white-space:pre}
+.json .k{color:#FFD45C;cursor:help;border-bottom:1px dotted #FFD45C}
+.json .k:hover,.json .k.on{background:#2C4D42}
+.json .s{color:#9FE0B4}
+.json .n{color:#9CC3FF}
+.jsonhelp{font-family:var(--ui);font-size:.92rem;min-height:5.5em;background:#fff;border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem}
+
+/* kroki */
+.stepper .stage{min-height:7em}
+.stepper .dots{display:flex;gap:6px;margin:.4rem 0}
+.stepper .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.stepper .dots i.on{background:var(--ink)}
+.cond{display:inline-block;font:700 .85rem var(--ui);padding:.3rem .6rem;border-radius:5px;margin:3px;border:2px solid var(--line);background:#fff}
+.cond.keep{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.cond.drop{opacity:.35;text-decoration:line-through}
+.cond.test{border-color:var(--tv);background:var(--tv-bg)}
+
+/* punkty */
+.bars{display:flex;height:46px;border-radius:6px;overflow:hidden;font:600 .78rem var(--ui);color:#fff}
+.bars div{display:flex;align-items:center;justify-content:center;text-align:center;padding:0 4px;white-space:nowrap;overflow:hidden}
+
+/* fiszki */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px;padding:.9rem 1rem;display:flex;flex-direction:column;gap:.5rem}
+.card .q{font-weight:700;font-family:var(--ui);font-size:.98rem}
+.card .a{display:none;font-size:.95rem}
+.card.open .a{display:block}
+.card .t{font:.75rem var(--ui);color:var(--muted)}
+.card.known{border-color:var(--home);background:#F4FAF6}
+.card .acts{display:flex;gap:.4rem;margin-top:auto}
+.card .acts .btn{font-size:.8rem;padding:.25rem .6rem}
+.filters .btn{font-size:.82rem;padding:.25rem .6rem}
+.filters .btn.on{background:var(--ink);color:#fff}
+
+svg text{font-family:var(--ui)}
+#err{display:none;background:var(--bad);color:#fff;padding:.5rem 1rem;font:14px var(--ui)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  nav.toc{position:static;height:auto}
+  nav.toc ol{display:flex;flex-wrap:wrap;gap:.2rem}
+}
+@media print{nav.toc{display:none}.layout{display:block}.card .a{display:block}}
+</style>
+</head>
+<body>
+<div id="err"></div>
+<div class="layout">
+<nav class="toc" aria-label="Spis rozdziałów">
+  <div class="brand">Terminarz ligi<br>w pigułce</div>
+  <ol>
+    <li><a href="#zadanie">Zadanie w 30 sekund</a></li>
+    <li><a href="#dane">Co jest w danych</a></li>
+    <li><a href="#reguly">Reguły ligi (H1–H6)</a></li>
+    <li><a href="#lustro">Dwie rundy i lustro</a></li>
+    <li><a href="#sprzecznosc">Gdy się nie da</a></li>
+    <li><a href="#punkty">Za co są punkty</a></li>
+    <li><a href="#rozwiazanie">Nasze rozwiązanie</a></li>
+    <li><a href="#testy">Testy i środowisko jury</a></li>
+    <li><a href="#sciaga">Pytania jury (fiszki)</a></li>
+  </ol>
+  <div class="progress" id="navProgress"></div>
+</nav>
+<main>
+
+<!-- ============================================================ 1 -->
+<section class="ch" id="zadanie">
+  <div class="chno">Rozdział 1</div>
+  <h1>Ułóż terminarz ligi, w którym zmieszczą się wszystkie mecze wybrane przez telewizję</h1>
+  <p class="lead">Hackathon PZPN 2026, Challenge 1. Program dostaje plik JSON z drużynami i życzeniami, a oddaje plik JSON z gotowym terminarzem albo z dowodem, że terminarza nie ma.</p>
+
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Masz 8 kolegów. Każdy ma zagrać z każdym jeden mecz, a w każdą sobotę każdy gra dokładnie raz. Ale telewizja mówi: „w 3. sobotę chcę Legię z Wisłą”. Policja mówi: „Legia i Polonia nie mogą grać u siebie tego samego dnia, bo nie mamy tylu policjantów”. Trener mówi: „nie więcej niż 3 razy z rzędu u siebie”. Twoje zadanie: rozpisz kalendarz tak, żeby wszyscy byli zadowoleni. A jeśli się nie da, pokaż palcem, które życzenia się ze sobą kłócą.</div>
+
+  <div class="figure hero">
+    <div class="row" style="justify-content:space-between">
+      <div class="mini">To jest „sudoku dla ligi”. Żółte pola wypełnia telewizja, resztę ma uzupełnić program. Przykład z karty zadania (test <code>base_01</code>).</div>
+      <div class="row"><button class="btn primary" id="heroGo">Ułóż terminarz</button><button class="btn" id="heroReset">Wyczyść</button></div>
+    </div>
+    <div class="fixtures" id="heroBoard"></div>
+    <div class="cap">Po kliknięciu pokazuje się terminarz, który ułożył nasz program dla <code>base_01</code>: 28 meczów, 6 przerw (minimum dla 8 drużyn).</div>
+  </div>
+
+  <h3>Dlaczego nie da się po prostu sprawdzić wszystkich możliwości</h3>
+  <div class="cols four">
+    <div class="figure"><div class="bignum">6 240</div><div class="mini">sposobów podziału 28 meczów na 7 kolejek tak, żeby każdy grał raz w kolejce</div></div>
+    <div class="figure"><div class="bignum">× 5 040</div><div class="mini">kolejności tych kolejek (7!)</div></div>
+    <div class="figure"><div class="bignum">× 268 mln</div><div class="mini">wyborów gospodarza w 28 meczach (2<sup>28</sup>)</div></div>
+    <div class="figure"><div class="bignum">≈ 8,4 biliarda</div><div class="mini">terminarzy dla 8 drużyn (8 442 187 717 017 600); dla 14 drużyn już ok. 10<sup>66</sup></div></div>
+  </div>
+  <p class="prose mini">Źródło: <code>tools/count_schedules.py</code> (liczba podziałów to tzw. 1-faktoryzacje grafu pełnego, OEIS A000438). Dla 16 drużyn nikt nie zna nawet dokładnej liczby. Dlatego potrzebny jest solver, który odcina całe grupy złych terminarzy naraz, zamiast sprawdzać je po kolei.</p>
+
+  <h3>Dwie fazy, jak w Lidze Mistrzów</h3>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">Faza kwalifikacyjna = flaga</h4>
+      <p class="mini">8 drużyn, 1 runda (7 kolejek), reguły H1–H6. Nie daje punktów, tylko odblokowuje liczenie wszystkich innych. Jawnych testów bazowych jest 5: 3 z rozwiązaniem i 2 bez. Na koniec jury puszcza 5 prywatnych testów tego samego rodzaju:</p>
+      <table class="mini"><tr><th>Zaliczone na koniec</th><th class="num">Punkty z katalogu</th></tr>
+      <tr><td>5 z 5</td><td class="num">100%</td></tr>
+      <tr><td>4 z 5, w tym oba bez rozwiązania</td><td class="num">50%</td></tr>
+      <tr><td>mniej albo bez któregoś „bez rozwiązania”</td><td class="num">0</td></tr></table>
+      <p class="mini">Ta tabela mnoży wszystko, także ocenę jury K31–K33. Dlatego testy bazowe to najważniejsza rzecz w całym projekcie.</p></div>
+    <div class="figure"><h4 style="margin-top:0">Faza ligowa = katalog warunków</h4>
+      <p class="mini">Katalog ma 38 warunków (K1–K33, L1–L6), a punktowane na tym hackathonie są: K1, K3–K8, K13–K20, K23, L1, L2, L4, L5 (195 pkt z testów automatycznych) oraz K31–K33 (55 pkt od jury). Razem <b>250 pkt</b>. Zespół sam wybiera, co zbiera.</p>
+      <p class="mini">Uwaga: PDF z prezentacji otwarcia mówi o 385 pkt i 37 warunkach. To nieaktualne. Wiąże <b>karta zadania</b> z pakietu (<code>pakiet/…karta zadania…md</code>).</p></div>
+  </div>
+
+  <h3>Co oddajemy i kiedy</h3>
+  <div class="scroll"><table>
+    <tr><th>Co</th><th>Szczegóły</th></tr>
+    <tr><td>Repozytorium</td><td>kod, instrukcja uruchomienia, <code>Dockerfile</code>, z którego jury zbuduje obraz; licencja <b>MIT albo Apache 2.0</b> (u nas Apache 2.0: pliki <code>LICENSE</code> i <code>NOTICE</code>)</td></tr>
+    <tr><td>Wyniki testów jawnych</td><td>pliki wyników dla wszystkich testów z pakietu (mamy je w <code>results/public/</code>)</td></tr>
+    <tr><td>Prezentacja</td><td>do 10 minut, z pokazem aplikacji według scenariusza jury (K31)</td></tr>
+    <tr><td>Uruchomienie</td><td>jedno polecenie: <code>solve --input data.json --output result.json</code>; rodzaj testu program poznaje z danych (<code>scored</code>, <code>mode</code>)</td></tr>
+    <tr><td>Terminy</td><td>start pt 11.12 ok. 19:00 · etap 2 sob 12.12 · <b>zamrożenie kodu ndz 13.12 ok. 11:00–12:00</b> (PDF: 11:00, karta: 12:00; planujemy na 11:00) · ocena i wyniki do ok. 15:00</td></tr>
+  </table></div>
+
+  <div class="jury"><b>Powiedz jury</b>
+  „Program układa terminarz ligi przy wyborach telewizji, parach bezpieczeństwa i limicie serii. Jeśli się nie da, nie zgaduje, tylko dowodzi sprzeczności i wskazuje nieredukowalny zbiór kolidujących warunków. Działa dla 8 do 25 drużyn, jednej i dwóch rund, lig z pauzami i zmian w trakcie sezonu.”</div>
+</section>
+
+<!-- ============================================================ 2 -->
+<section class="ch" id="dane">
+  <div class="chno">Rozdział 2</div>
+  <h2>Co jest w danych i co oddajemy</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Dostajesz kartkę z listą drużyn i karteczkami z życzeniami („TV1: w 3. kolejce Legia z Wisłą”). Każda karteczka ma numerek. Odpowiadasz albo całym kalendarzem, albo zdaniem „nie da się, bo te karteczki się kłócą: TV1, TV3, TV4”.</div>
+
+  <h3>Wejście: najedź albo kliknij na żółty klucz</h3>
+  <div class="jsonwrap">
+    <div class="json" id="jsonView"></div>
+    <div class="jsonhelp" id="jsonHelp">Najedź na nazwę pola po lewej, żeby zobaczyć, co znaczy.</div>
+  </div>
+  <div class="warn"><b>Pułapka językowa</b>
+  <code>round</code> to <b>kolejka</b> (jeden termin gier), a <code>leg</code> to <b>runda</b> (jesień albo wiosna). <code>"legs": 2</code> znaczy „każdy z każdym dwa razy”.</div>
+
+  <h3>Pola dodatkowe z katalogu</h3>
+  <p class="prose mini">Program może pominąć pola, których nie zna, ale wtedy nie dostaje punktów za dany warunek. Nasz program obsługuje wszystkie.</p>
+  <div class="scroll"><table>
+    <tr><th>Kod</th><th>Pole</th><th>Przykład</th><th>Co znaczy</th></tr>
+    <tr><td>K4</td><td><code>allow_byes</code></td><td><code>true</code></td><td>nieparzysta liczba drużyn: w każdej kolejce jedna pauzuje</td></tr>
+    <tr><td>K7</td><td><code>max_breaks_per_team</code></td><td><code>2</code></td><td>żadna drużyna nie ma więcej przerw</td></tr>
+    <tr><td>K13</td><td><code>home_forbidden</code></td><td><code>{"id":"Z1","team":"Lech","rounds":[4,5,6]}</code></td><td>zakaz gry u siebie (remont, koncert)</td></tr>
+    <tr><td>K14</td><td><code>home_required</code></td><td><code>{"id":"N1","team":"Legia","rounds":[1]}</code></td><td>nakaz gry u siebie (mecz otwarcia)</td></tr>
+    <tr><td>K15</td><td><code>forbidden_match</code></td><td><code>{"id":"M1","teams":["Legia","Polonia"],"rounds":[2]}</code></td><td>ta para nie gra w tych kolejkach</td></tr>
+    <tr><td>K16</td><td><code>separated_matches</code></td><td><code>{"id":"R1","matches":[[..],[..]],"min_gap":2}</code></td><td>dwa mecze oddalone o co najmniej tyle kolejek (2 = nie w tej samej ani sąsiedniej)</td></tr>
+    <tr><td>K17</td><td><code>security_groups</code></td><td><code>{"id":"G1","teams":[3 drużyny],"max_home":2}</code></td><td>najwyżej tylu gospodarzy z grupy w kolejce</td></tr>
+    <tr><td>K18</td><td><code>max_streak</code></td><td><code>2</code></td><td>inny limit serii zamiast 3</td></tr>
+    <tr><td>K23</td><td><code>mode</code>, <code>previous_schedule</code>, <code>played_rounds</code>, <code>new_tv_picks</code>, <code>home_forbidden</code></td><td><code>"mode":"in_season"</code></td><td>zmiana w trakcie sezonu: 6 rozegranych kolejek zostaje, resztę poprawiamy jak najmniejszą liczbą zmian</td></tr>
+  </table></div>
+  <p class="prose mini">Pary w <code>forbidden_match</code>, <code>separated_matches</code> i <code>top_matches</code> są nieuporządkowane: kolejność nazw nie mówi, kto jest gospodarzem. Nazwy drużyn i identyfikatory to zawsze napisy. Kodowanie UTF-8.</p>
+
+  <h3>Wyjście: cztery możliwe odpowiedzi</h3>
+  <div class="scroll"><table>
+    <tr><th>Status</th><th>Kiedy</th><th>Co jeszcze</th><th>Ile to warte</th></tr>
+    <tr><td><code>FEASIBLE</code></td><td>znaleziony terminarz spełnia wszystkie warunki twarde</td><td><code>matches</code> (każdy mecz raz, <code>round</code> jako liczba całkowita), opcjonalnie <code>penalties</code> (np. <code>breaks</code>, <code>changes</code>)</td><td>zaliczenie, a w testach optymalizacyjnych ocena na skali</td></tr>
+    <tr><td><code>INFEASIBLE_PROVEN</code></td><td>program <b>udowodnił</b>, że terminarza nie ma</td><td>opcjonalnie <code>conflict</code>: identyfikatory kolidujących warunków (punkty K19, K20)</td><td>zaliczenie; jeśli jednak terminarz był, <b>−1</b></td></tr>
+    <tr><td><code>UNKNOWN</code></td><td>nie zdążył ani znaleźć, ani udowodnić</td><td>—</td><td>0</td></tr>
+    <tr><td><code>INVALID_INPUT</code></td><td>błędne dane; jedyny błąd w testach to nieparzysta liczba drużyn bez <code>allow_byes</code></td><td><code>reason</code> z opisem</td><td>—</td></tr>
+  </table></div>
+  <p class="prose mini">Pole <code>penalties</code> to tylko nasza deklaracja: jury i tak liczy przerwy własnym walidatorem i przy różnicy liczy się wynik walidatora. Wynik zapisujemy <b>atomowo</b>: najpierw plik tymczasowy w katalogu wyniku, potem zmiana nazwy. Po upływie limitu czasu liczy się plik, który już istnieje, więc niepełny zapis byłby katastrofą.</p>
+
+  <div class="jury"><b>Powiedz jury</b>
+  „Każde pobranie testu z API daje inną wersję: inne nazwy drużyn, inne identyfikatory, inna kolejność list. Numery kolejek zostają, bo od nich zależą serie i przerwy. Dlatego nie da się niczego wkuć na pamięć, a nasz generator testów dodatkowo sprawdza, czy odpowiedź nie zależy od kolejności danych.”</div>
+</section>
+
+<!-- ============================================================ 3 -->
+<section class="ch" id="reguly">
+  <div class="chno">Rozdział 3</div>
+  <h2>Reguły ligi: sześć warunków twardych i słowniczek</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Warunek <b>twardy</b> to „nie wolno”: złamiesz jeden i cały kalendarz jest do kosza (0 pkt za test). Warunek <b>miękki</b> to „byłoby miło”: kalendarz nadal jest dobry, tylko dostajesz mniej punktów.</div>
+
+  <div class="scroll"><table>
+    <tr><th>Kod</th><th>Warunek</th><th>Przykład naruszenia</th></tr>
+    <tr><td>H1</td><td>liczba drużyn parzysta, chyba że <code>allow_byes</code></td><td>7 drużyn bez zgody na pauzy → <code>INVALID_INPUT</code></td></tr>
+    <tr><td>H2</td><td>każda drużyna gra dokładnie raz w każdej kolejce (poza pauzującą)</td><td>Legia gra w 3. kolejce dwa razy albo wcale</td></tr>
+    <tr><td>H3</td><td>żaden mecz się nie powtarza i żaden nie brakuje</td><td>w 1 rundzie Legia–Wisła dwa razy</td></tr>
+    <tr><td>H4</td><td>wybory telewizji we wskazanej kolejce, a jeśli podano gospodarza, to u niego</td><td>TV chce Legii z Wisłą w 3., a grają w 4.</td></tr>
+    <tr><td>H5</td><td>para bezpieczeństwa nie jest gospodarzem w tej samej kolejce</td><td>Legia i Polonia obie u siebie w 2. kolejce</td></tr>
+    <tr><td>H6</td><td>najwyżej 3 mecze z rzędu u siebie albo na wyjeździe</td><td>Legia u siebie w kolejkach 1–4</td></tr>
+  </table></div>
+  <p class="prose mini">H5 nie zabrania meczu Legia–Polonia (wtedy gospodarzem jest tylko jedna) ani tego, żeby obie grały na wyjeździe. Policja nie obstawi dwóch meczów podwyższonego ryzyka w jednym mieście naraz. Dwa kluby ze wspólnym stadionem opisuje się tak samo jak parę bezpieczeństwa.</p>
+
+  <h3>Pobaw się terminarzem</h3>
+  <p class="prose mini">To poprawny terminarz <code>base_01</code> od naszego programu. Wiersz to drużyna, kolumna to kolejka. Zielone pole oznacza grę u siebie, niebieskie na wyjeździe, żółta ramka wybór telewizji, a czerwona kropka przerwę. <b>Kliknij pole</b>, żeby zaznaczyć mecz, potem go zmień i patrz, które reguły pękają.</p>
+  <div class="figure">
+    <div class="legend"><span><i class="sw" style="background:var(--home-bg)"></i>u siebie</span><span><i class="sw" style="background:var(--away-bg)"></i>na wyjeździe</span><span><i class="sw" style="box-shadow:inset 0 0 0 2px var(--tv)"></i>wybór TV (TV1: Legia–Wisła w 3.; TV2: Lech u siebie z Rakowem w 5.)</span><span><i class="sw" style="background:var(--bad);border-radius:50%"></i>przerwa</span><span>para bezpieczeństwa B1: Legia–Polonia</span></div>
+    <div class="scroll"><table class="board" id="board"></table></div>
+    <div class="row" style="margin-top:.6rem">
+      <span class="mini" id="selInfo">Nic nie zaznaczono.</span>
+    </div>
+    <div class="row" style="margin-top:.4rem">
+      <button class="btn" id="bFlip" disabled>Zamień gospodarza</button>
+      <label class="mini">Przenieś mecz do kolejki <select id="bMoveTo" disabled></select></label>
+      <label class="mini">Zamień całą kolejkę z <select id="bSwapWith" disabled></select></label>
+      <button class="btn" id="bReset">Przywróć poprawny</button>
+    </div>
+    <div class="verdict" id="verdict" style="margin-top:.8rem"></div>
+    <div class="cap">Przeniesienie meczu psuje H2: drużyna gra wtedy dwa razy w jednej kolejce albo wcale. Zamiana gospodarza może zepsuć H4, H5 i H6. Zamiana całych kolejek nigdy nie psuje H2 ani H3, ale może zepsuć wybory telewizji i serie. H3 pilnuje się tu samo, bo każdy mecz jest na tablicy raz.</div>
+  </div>
+
+  <h3>Seria, przerwa, pauza: trzy słowa, które trzeba znać</h3>
+  <div class="figure">
+    <div class="mini"><b>Seria</b>: kolejne mecze w tym samym miejscu. Tu seria 3 meczów u siebie jest jeszcze dozwolona (H6).</div>
+    <div class="strip"><span class="A">W</span><span class="H b">D</span><span class="H b">D</span><span class="H b">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span></div>
+    <div class="mini"><b>Przerwa</b> (ang. <i>break</i>): dwa kolejne mecze w tym samym miejscu. Seria 3 meczów to <b>2 przerwy</b>. Przerwy liczymy przy jakości (K3, K5, L5).</div>
+    <div class="strip"><span class="H">D</span><span class="H b">D</span><span class="A">W</span><span class="A b">W</span><span class="H">D</span><span class="A">W</span><span class="H">D</span></div>
+    <div class="mini"><b>Seria 4 = złamane H6</b>:</div>
+    <div class="strip"><span class="H x">D</span><span class="H x">D</span><span class="H x">D</span><span class="H x">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span></div>
+    <div class="mini"><b>Pauza</b> (tylko z <code>allow_byes</code>): drużyna nie gra. Przerywa serię i nie jest przerwą. Poniżej: D, pauza, D to dwie osobne serie i 0 przerw.</div>
+    <div class="strip"><span class="H">D</span><span class="P">—</span><span class="H">D</span><span class="A">W</span><span class="H">D</span></div>
+  </div>
+
+  <h3>Warunki dodatkowe z katalogu</h3>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">Twarde (K13–K18)</h4><p class="mini">Złamanie daje 0 pkt z testu. K13 zakaz gry u siebie, K14 nakaz gry u siebie, K15 mecz zakazany w kolejkach, K16 dwa mecze rozdzielone o <code>min_gap</code> kolejek (w 2 rundach także rewanże), K17 grupa ≥3 drużyn z limitem gospodarzy, K18 inny limit serii.</p></div>
+    <div class="figure"><h4 style="margin-top:0">Miękkie (K5–K8)</h4><p class="mini">K5 jak najmniej przerw (skala). K6: brak przerw między kolejkami 1–2 i dwiema ostatnimi. K7: żadna drużyna nie ma więcej przerw niż <code>max_breaks_per_team</code>. K8: w każdej połowie rundy różnica dom–wyjazd każdej drużyny ≤ 1 (pierwsza połowa = połowa kolejek zaokrąglona w dół).</p></div>
+  </div>
+  <div class="jury"><b>Powiedz jury</b>
+  „Twarde warunki są w modelu twardymi ograniczeniami: solver nie może ich złamać. Miękkie można naruszyć za karę, ale kara jest tak duża, że solver złamie miękki warunek tylko wtedy, gdy inaczej się nie da. Dlatego miękki warunek nigdy nie zamienia testu z rozwiązaniem w fałszywą sprzeczność.”</div>
+</section>
+
+<!-- ============================================================ 4 -->
+<section class="ch" id="lustro">
+  <div class="chno">Rozdział 4</div>
+  <h2>Dwie rundy: wiosna jest lustrem jesieni</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Wiosną gramy dokładnie te same mecze w tej samej kolejności, tylko zamieniamy boiska. Kto jesienią grał u siebie, wiosną gra u kolegi. Brzmi niewinnie, ale wszystko, co ustalisz jesienią, odbija się wiosną jak w lustrze, także kłopoty.</div>
+  <p class="prose">Przy 8 drużynach kolejka 8 to kolejka 1 odwrócona, 9 to odwrócona 2 itd. (ogólnie kolejka <i>r + L</i> to kolejka <i>r</i> z zamienionymi gospodarzami, gdzie <i>L</i> = liczba kolejek rundy). To warunek K1 (10 pkt) i L2 (16 drużyn, 30 kolejek). Na hackathonie lustro obowiązuje bez wyjątków, z wyjątkiem trybu zmiany w sezonie.</p>
+
+  <div class="figure">
+    <div class="row" style="justify-content:space-between"><div class="mini"><b>Para bezpieczeństwa Legia–Polonia w dwóch rundach.</b> Jesienią w kolejce 3 obie grają na wyjeździe, co w 1 rundzie jest w porządku.</div><button class="btn primary" id="mirrorBtn">Pokaż wiosnę</button></div>
+    <div id="mirrorView"></div>
+    <div class="cap" id="mirrorCap">Kliknij, żeby zobaczyć lustro.</div>
+  </div>
+
+  <h3>Co z lustra wynika (tu jury lubi dopytać)</h3>
+  <div class="scroll"><table>
+    <tr><th>Skutek</th><th>Dlaczego</th></tr>
+    <tr><td>Wybór TV na wiosnę ustala też mecz jesienny</td><td>TV chce Legii z Wisłą w 10. kolejce, więc grają też w 3.; jeśli w 10. gospodarzem ma być Legia, to w 3. jest nim Wisła.</td></tr>
+    <tr><td>Para bezpieczeństwa: w każdej kolejce gospodarzem jest <b>dokładnie jedna</b> z pary</td><td>obie na wyjeździe jesienią = obie u siebie wiosną, a tego H5 zabrania</td></tr>
+    <tr><td>Drużyna może być najwyżej w jednej parze</td><td>pary Legia–Polonia i Polonia–Wisła wymuszają, że Legia i Wisła zawsze są w tym samym miejscu, a przecież muszą zagrać ze sobą → brak rozwiązania</td></tr>
+    <tr><td>Grupa 3 drużyn (K17) musi mieć limit ≥ 2</td><td>jeśli jesienią u siebie gra 1 z 3, to wiosną 2 z 3. Limit 1 = brak rozwiązania (test <code>K17_02</code>). Ogólnie limit ≥ połowa grupy zaokrąglona w górę.</td></tr>
+    <tr><td>Seria H6 liczy się przez styk rund</td><td>dla 8 drużyn między kolejkami 7 i 8; test <code>K1_02</code>: Legia na wyjeździe w 1–2, więc u siebie w 8–9, a TV chce jej u siebie w 6–7 → seria 4</td></tr>
+    <tr><td>Minimum przerw rośnie</td><td>1 runda: co najmniej <b>N−2</b> (8 drużyn: 6); 2 rundy z lustrem: co najmniej <b>3N−6</b> (8 drużyn: 18). K9 (bez przerw na styku rund) kłóci się z K5: przy 8 drużynach bez styku minimum to 24, więc trzeba wybrać.</td></tr>
+  </table></div>
+  <div class="jury"><b>Powiedz jury</b>
+  „W modelu mamy zmienne tylko dla jesieni. Wiosna jest wyliczana jako odbicie, więc lustra nie da się złamać, a model jest o połowę mniejszy. Każdy warunek (TV, bezpieczeństwo, serie) zapisujemy w numeracji całego sezonu przez funkcje <code>hosts</code>, <code>home</code> i <code>away</code> w <code>model.py</code>, więc wiosna nie potrzebuje osobnych przypadków.”</div>
+
+  <h3>Liga nieparzysta z pauzami (K4) i liga 16 drużyn (L1–L5)</h3>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">K4: 9, 17, 25 drużyn</h4><p class="mini">Przy N nieparzystym runda ma <b>N</b> kolejek po (N−1)/2 meczów. W każdej kolejce pauzuje jedna drużyna, każda pauzuje raz na rundę. W dwóch rundach pauzy i mecze powtarzają się po N kolejkach z zamienionymi gospodarzami. Poprawny terminarz daje pełną ocenę (nie ma skali). W modelu pauza to dodatkowa zmienna <code>bye[t,r]</code>, czyli „mecz z nikim”.</p></div>
+    <div class="figure"><h4 style="margin-top:0">Liga 16 drużyn (L)</h4><p class="mini">15 kolejek po 8 meczów albo 30 w dwóch rundach. Pary bezpieczeństwa z miast z dwoma klubami: Legia–Polonia, Wisła–Cracovia, ŁKS–Widzew. Grupa śląska (np. Górnik, Piast, Ruch): najwyżej 2 gospodarzy w kolejce. L1: 1 runda, L2: 2 rundy, L4: kilka miast naraz, L5: jak najmniej przerw (skala). L3 i L6 nie mają testów.</p></div>
+  </div>
+</section>
+
+<!-- ============================================================ 5 -->
+<section class="ch" id="sprzecznosc">
+  <div class="chno">Rozdział 5</div>
+  <h2>Gdy się nie da: dowód i konflikt</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Czasem życzenia się kłócą i żadnego kalendarza nie ma. Wtedy nie wolno powiedzieć „nie wiem, chyba się nie da”. Trzeba <b>udowodnić</b>, że się nie da, i wskazać palcem dokładnie te karteczki, które się kłócą. I tylko te: jeśli zabierzesz którąkolwiek z nich, kłótnia znika.</div>
+
+  <div class="figure stepper" id="puzzle">
+    <div class="row" style="justify-content:space-between"><b class="mini">Łamigłówka z karty zadania (8 drużyn, 1 runda)</b><div class="row"><button class="btn" id="pzPrev">Wstecz</button><button class="btn primary" id="pzNext">Dalej</button></div></div>
+    <div class="dots" id="pzDots"></div>
+    <div class="stage" id="pzStage"></div>
+  </div>
+
+  <h3>Trzy odpowiedzi i ich cena</h3>
+  <div class="scroll"><table>
+    <tr><th>Sytuacja</th><th>Odpowiedź</th><th>Skutek w punktach</th></tr>
+    <tr><td>Solver udowodnił, że nie ma terminarza</td><td><code>INFEASIBLE_PROVEN</code></td><td>zaliczone (+ ewentualnie K19/K20 za <code>conflict</code>)</td></tr>
+    <tr><td>Nie zdążył ani znaleźć, ani udowodnić</td><td><code>UNKNOWN</code></td><td>0</td></tr>
+    <tr><td>Napisał „nie da się”, a terminarz był</td><td>fałszywe <code>INFEASIBLE_PROVEN</code></td><td><b>−1</b> przy liczeniu odsetka. Przykład: 4 testy, 3 dobre, 1 fałszywy → (3 − 1) / 4 = 50%</td></tr>
+  </table></div>
+  <p class="prose">Dlatego nasz program zgłasza <code>INFEASIBLE_PROVEN</code> <b>wyłącznie</b> wtedy, gdy CP-SAT zwrócił status <code>INFEASIBLE</code>, czyli pełny dowód, dla modelu samych warunków twardych (<code>solver.py</code>, funkcja <code>solve</code>). Każdy wyjątek albo brak czasu kończy się <code>UNKNOWN</code>, nigdy zgadywaniem.</p>
+
+  <h3>K19 i K20: który zbiór warunków wskazać</h3>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">K19 (10 pkt): prawdziwy konflikt</h4><p class="mini">Wskazane warunki naprawdę się wykluczają <b>i</b> zbiór jest mniejszy niż lista wszystkich warunków testu. Podanie „wszystko” nie zalicza.</p></div>
+    <div class="figure"><h4 style="margin-top:0">K20 (15 pkt): nieredukowalny</h4><p class="mini">Usunięcie <b>dowolnego</b> warunku ze zbioru sprawia, że terminarz istnieje. Nie musi to być najmniejszy możliwy zbiór. Gdy są dwa niezależne konflikty (test <code>K20_02</code>), każdy z nich jest dobrą odpowiedzią.</p></div>
+  </div>
+  <p class="prose mini">„Warunki” to pozycje danych z identyfikatorem, które są twarde: wybory TV, pary i grupy bezpieczeństwa, K13–K17. Kody reguł, np. <code>H6</code>, wolno dopisać dla czytelności, ale walidator ich nie liczy.</p>
+
+  <div class="figure stepper" id="deletion">
+    <div class="row" style="justify-content:space-between"><b class="mini">Jak nasz program znajduje nieredukowalny konflikt: usuwanie po kolei (test <code>base_04</code>)</b><div class="row"><button class="btn" id="dlPrev">Wstecz</button><button class="btn primary" id="dlNext">Dalej</button></div></div>
+    <div class="dots" id="dlDots"></div>
+    <div id="dlConds" style="margin:.5rem 0"></div>
+    <div class="stage" id="dlStage"></div>
+  </div>
+  <div class="jury"><b>Powiedz jury</b>
+  „To klasyczny filtr usuwania (<i>deletion filter</i>) w <code>solver.py::_minimal_conflict</code>. Bierzemy wszystkie warunki i po kolei próbujemy wyrzucić każdy. Jeśli bez niego nadal jest udowodniona sprzeczność, wyrzucamy go na stałe. Jeśli bez niego terminarz istnieje, to warunek jest niezbędny i zostaje. Na końcu każdy pozostały warunek jest niezbędny, czyli zbiór jest nieredukowalny z definicji. Gdy zabraknie czasu, warunek zostaje: zbiór jest wtedy nadal prawdziwym konfliktem, tylko może nie być minimalny. W ligach większych niż 8 drużyn zaczynamy od <b>rdzenia sprzeczności</b> (<code>_conflict_core</code>): jedno rozwiązanie z warunkami jako założeniami, po którym solver sam wskazuje warunki użyte w dowodzie. W lidze 24 drużyn z 97 warunkami zostaje ich 12 po 0,4 s, więc filtr usuwania ma 12 kroków zamiast 97. Dla 8 drużyn (testy K19/K20 jury) droga jest dokładnie taka jak wcześniej.”</div>
+</section>
+
+<!-- ============================================================ 6 -->
+<section class="ch" id="punkty">
+  <div class="chno">Rozdział 6</div>
+  <h2>Za co są punkty: 250 = 195 z testów + 55 od jury</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Za każdy warunek jest kilka zadań sprawdzających (jawne 2, ukryte 4). Ile zadań zaliczysz, taką część punktów za warunek dostaniesz. Za zadania „jak najlepiej” (najmniej przerw) dostajesz tym więcej, im bliżej rekordu jury jesteś.</div>
+
+  <div class="figure">
+    <div class="bars" id="bars"></div>
+    <div class="legend" id="barLegend"></div>
+    <div class="cap">Kliknij pasek albo nazwę grupy, żeby zobaczyć jej warunki.</div>
+    <div id="barDetail" class="mini" style="margin-top:.6rem"></div>
+  </div>
+
+  <h3>Jak liczy się jeden warunek</h3>
+  <ul class="prose">
+    <li><b>Punkty = wartość warunku × odsetek zaliczonych testów.</b> Warunek za 10 pkt zaliczony w 3 z 4 testów daje 7,5 pkt. W ocenie końcowej są testy ukryte: 4 na warunek, tego samego rodzaju co jawne, ale z innymi danymi.</li>
+    <li><b>Złamany warunek twardy</b> = 0 pkt z tego testu za wszystkie warunki.</li>
+    <li>Warunki jakości (K5–K12) liczą się także na testach bazowych, które mają je w <code>scored</code>.</li>
+    <li>Gwiazdki: ★ 5 pkt, ★★ 10, ★★★ 15, ★★★★ 20.</li>
+    <li><b>Remis</b>: decydują punkty automatyczne, potem K31, K32, K33, na końcu wcześniejsza flaga w API.</li>
+  </ul>
+
+  <h3>Kalkulator skali (K5, L5, K3, K23)</h3>
+  <div class="figure">
+    <div class="row">
+      <label class="mini">Warunek <select id="scKind"><option value="lin">K5 / L5 (liniowo 0–1)</option><option value="k3">K3 / K23 (0,2 + 0,8 × …)</option></select></label>
+      <label class="mini">Odniesienie B <input type="number" id="scB" value="24" style="width:5em"></label>
+      <label class="mini">Cel T <input type="number" id="scT" value="18" style="width:5em"></label>
+      <label class="mini">Nasz wynik X <input type="number" id="scX" value="20" style="width:5em"></label>
+    </div>
+    <div id="scOut" style="margin-top:.6rem"></div>
+    <div class="cap">B to wynik prostego programu jury (pierwszy poprawny terminarz), T to najlepszy wynik znany jury. Wynik nie gorszy niż T daje 100%. W K3 i K23 sam poprawny terminarz daje już 20%. Przykłady z karty: K5 B=24, T=18, X=20 → 4/6. K3 B=60, T=20, X=30 → 0,8.</div>
+  </div>
+
+  <h3>Czego nie punktują (ale my i tak mamy)</h3>
+  <p class="prose">K9–K12, K21, K22, K24–K30, L3 i L6 (razem 160 pkt w pełnym katalogu) nie mają testów na tym hackathonie. Pełny katalog to 410 pkt. Zaimplementowaliśmy je mimo to: włącza je pole <code>scored</code> albo opcja <code>--rules</code>. To argument przy ocenie K32 („łatwość dodania reguły”) i pokazuje, że architektura się skaluje.</p>
+
+  <div class="jury"><b>Powiedz jury</b>
+  „Optymalizujemy tylko to, za co test daje punkty. Funkcja <code>objective_for</code> w <code>search.py</code> wybiera cel z pól <code>scored</code> i <code>mode</code>: zmiana w sezonie → jak najmniej zmian, test jakości → warunki miękkie i przerwy, a gdy test ocenia samą poprawność (np. L1) → pierwszy poprawny terminarz jest odpowiedzią końcową. Dlatego w L1_01 oddajemy 108 przerw i to jest w porządku: tam przerwy nie są oceniane.”</div>
+</section>
+
+<!-- ============================================================ 7 -->
+<section class="ch" id="rozwiazanie">
+  <div class="chno">Rozdział 7</div>
+  <h2>Nasze rozwiązanie od środka</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Nie sprawdzamy 8 biliardów kalendarzy po kolei. Mamy bardzo sprytnego pomocnika (solver CP-SAT od Google). Opisujemy mu zasady zdaniami typu „ta lampka świeci albo nie”, a on sam wymyśla, które lampki zapalić. Za każdym razem, gdy trafi w ślepy zaułek, zapamiętuje dlaczego i nigdy więcej tam nie wchodzi. Dzięki temu albo szybko znajduje kalendarz, albo dochodzi do wniosku „sprawdziłem wszystkie drogi, żadna nie prowadzi do celu”, i to jest właśnie dowód.</div>
+
+  <h3>Droga od pliku danych do pliku wyniku</h3>
+  <div class="figure scroll">
+    <svg viewBox="0 0 940 430" width="100%" style="min-width:720px" role="img" aria-label="Schemat przepływu programu">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0E3B2E"/></marker></defs>
+      <g font-size="13" fill="#0E3B2E">
+        <rect x="10" y="20" width="165" height="70" rx="6" fill="#fff" stroke="#0E3B2E"/>
+        <text x="92" y="45" text-anchor="middle" font-weight="700">cli.py</text>
+        <text x="92" y="63" text-anchor="middle" font-size="11">zegar rusza przed importem</text>
+        <text x="92" y="77" text-anchor="middle" font-size="11">OR-Tools; czyta JSON</text>
+
+        <rect x="193" y="20" width="220" height="70" rx="6" fill="#fff" stroke="#0E3B2E"/>
+        <text x="303" y="45" text-anchor="middle" font-weight="700">instance.py</text>
+        <text x="303" y="63" text-anchor="middle" font-size="11">sprawdza dane jak walidator jury</text>
+        <text x="303" y="77" text-anchor="middle" font-size="11">błąd → INVALID_INPUT + nazwa pola</text>
+
+        <rect x="430" y="20" width="280" height="70" rx="6" fill="#0E3B2E"/>
+        <text x="570" y="45" text-anchor="middle" font-weight="700" fill="#fff">model.py + CP-SAT</text>
+        <text x="570" y="63" text-anchor="middle" font-size="11" fill="#CFE0D6">tylko warunki twarde:</text>
+        <text x="570" y="77" text-anchor="middle" font-size="11" fill="#CFE0D6">jest terminarz czy dowód, że nie ma?</text>
+
+        <line x1="175" y1="55" x2="191" y2="55" stroke="#0E3B2E" stroke-width="2" marker-end="url(#ar)"/>
+        <line x1="413" y1="55" x2="428" y2="55" stroke="#0E3B2E" stroke-width="2" marker-end="url(#ar)"/>
+
+        <!-- gałęzie -->
+        <path d="M570 90 L570 120 L150 120 L150 148" fill="none" stroke="#2F7D4F" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M570 90 L570 148" fill="none" stroke="#C8243A" stroke-width="2" marker-end="url(#ar)"/>
+        <path d="M570 120 L850 120 L850 148" fill="none" stroke="#5B6660" stroke-width="2" marker-end="url(#ar)"/>
+        <text x="300" y="114" font-size="11" fill="#2F7D4F" font-weight="700">jest terminarz (zwykle &lt; 1–2 s)</text>
+        <text x="580" y="140" font-size="11" fill="#C8243A" font-weight="700">INFEASIBLE (dowód)</text>
+        <text x="720" y="114" font-size="11" fill="#5B6660" font-weight="700">brak odpowiedzi w czasie</text>
+
+        <rect x="20" y="150" width="260" height="56" rx="6" fill="#E1F0E6" stroke="#2F7D4F"/>
+        <text x="150" y="173" text-anchor="middle" font-weight="700">zapis pierwszego wyniku</text>
+        <text x="150" y="191" text-anchor="middle" font-size="11">FEASIBLE od razu w pliku</text>
+        <rect x="20" y="236" width="260" height="120" rx="6" fill="#E1F0E6" stroke="#2F7D4F"/>
+        <text x="150" y="258" text-anchor="middle" font-weight="700">search.py: poprawianie do limitu</text>
+        <text x="150" y="278" text-anchor="middle" font-size="11">open_search: zwykła optymalizacja</text>
+        <text x="150" y="295" text-anchor="middle" font-size="11">k3_cascade (K3), break_ladder (L5)</text>
+        <text x="150" y="312" text-anchor="middle" font-size="11">round_repair: zmiana w sezonie</text>
+        <text x="150" y="336" text-anchor="middle" font-size="11" font-weight="700">każdy lepszy wynik → zapis</text>
+        <line x1="150" y1="206" x2="150" y2="234" stroke="#2F7D4F" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="440" y="150" width="260" height="56" rx="6" fill="#FBE3E6" stroke="#C8243A"/>
+        <text x="570" y="173" text-anchor="middle" font-weight="700">zapis INFEASIBLE_PROVEN</text>
+        <text x="570" y="191" text-anchor="middle" font-size="11">sam status już zalicza test</text>
+        <rect x="440" y="236" width="260" height="120" rx="6" fill="#FBE3E6" stroke="#C8243A"/>
+        <text x="570" y="258" text-anchor="middle" font-weight="700">solver.py: _minimal_conflict</text>
+        <text x="570" y="278" text-anchor="middle" font-size="11">usuwanie warunków po kolei</text>
+        <text x="570" y="295" text-anchor="middle" font-size="11">→ nieredukowalny conflict (K19, K20)</text>
+        <text x="570" y="312" text-anchor="middle" font-size="11">opcjonalnie _repair (K21)</text>
+        <text x="570" y="336" text-anchor="middle" font-size="11" font-weight="700">zapis z polem conflict</text>
+        <line x1="570" y1="206" x2="570" y2="234" stroke="#C8243A" stroke-width="2" marker-end="url(#ar)"/>
+
+        <rect x="760" y="150" width="170" height="56" rx="6" fill="#EEE" stroke="#5B6660"/>
+        <text x="845" y="173" text-anchor="middle" font-weight="700">UNKNOWN</text>
+        <text x="845" y="191" text-anchor="middle" font-size="11">nigdy nie zgadujemy</text>
+
+        <rect x="10" y="380" width="920" height="40" rx="6" fill="#FFF4CC" stroke="#F2B705"/>
+        <text x="470" y="405" text-anchor="middle" font-size="12">Każdy zapis jest atomowy (plik tymczasowy w katalogu wyniku → os.replace), a gorszy status nigdy nie nadpisuje lepszego (cli.py, _RANK).</text>
+      </g>
+    </svg>
+  </div>
+
+  <h3>Model CP-SAT po ludzku</h3>
+  <p class="prose"><b>CP-SAT</b> to solver z biblioteki OR-Tools (Google, licencja Apache 2.0, open source). Łączy programowanie z ograniczeniami (CP) z technikami SAT: uczy się z konfliktów i odcina całe gałęzie przeszukiwania. Dla nas ważne są cztery cechy: (1) daje rozwiązanie <b>albo dowód, że go nie ma</b>, (2) umie optymalizować (minimalizować przerwy), (3) przyjmuje podpowiedź (<i>hint</i>), czyli znany terminarz jako punkt startu, (4) liczy na wielu wątkach (u jury 2).</p>
+  <div class="figure">
+    <div class="json" style="white-space:pre-wrap"><span class="s"># jedna „lampka” na każdą możliwość, tylko dla jesieni:</span>
+x[i, j, r] = 1  ⇔  drużyna i podejmuje drużynę j w kolejce r
+
+<span class="s"># H2: w każdej kolejce każda drużyna gra dokładnie raz</span>
+dla każdej drużyny t i kolejki r:  dokładnie jedno z { x[t,j,r], x[j,t,r] }
+<span class="s"># H3: każda para gra dokładnie raz w rundzie</span>
+dla każdej pary (i,j):  dokładnie jedno z { x[i,j,r], x[j,i,r] : r = 1..L }
+<span class="s"># H4: wybór TV „Lech u siebie z Rakowem w 5.”</span>
+x[Lech, Rakow, 5] = 1
+<span class="s"># H5: para bezpieczeństwa</span>
+home(Legia, r) + home(Polonia, r) ≤ 1     dla każdej kolejki sezonu
+<span class="s"># H6: w każdym oknie 4 kolejnych kolejek najwyżej 3 razy u siebie (i na wyjeździe)</span>
+home(t, r) + home(t, r+1) + home(t, r+2) + home(t, r+3) ≤ 3
+<span class="s"># wiosna (lustro): home(t, r + L) = away(t, r) — bez nowych zmiennych</span></div>
+    <div class="cap">Uproszczony zapis tego, co robią <code>_build_core</code>, <code>_add_condition</code> i <code>_add_streaks</code> w <code>src/terminarz/model.py</code>. Dla 16 drużyn to 16 × 15 × 15 = 3600 zmiennych.</div>
+  </div>
+
+  <h3>Przerwy: skąd wiemy, że mniej się nie da</h3>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">Dolna granica N−2 (de Werra)</h4>
+      <p class="mini">Dwie drużyny nie mogą mieć identycznego układu dom–wyjazd, bo kiedyś grają ze sobą, a wtedy jedna jest u siebie, druga nie. Układy bez żadnej przerwy są tylko dwa:</p>
+      <div class="strip"><span class="H">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span><span class="H">D</span></div>
+      <div class="strip"><span class="A">W</span><span class="H">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span><span class="H">D</span><span class="A">W</span></div>
+      <p class="mini">Więc najwyżej 2 drużyny są bez przerw, a pozostałe N−2 mają co najmniej po jednej: <b>minimum ≥ N−2</b> (8 drużyn: 6; 16 drużyn: 14). Przy dwóch rundach z lustrem ≥ <b>3N−6</b>. Do modelu dopisujemy też: w każdej kolejce przerw „dom–dom” jest tyle samo co „wyjazd–wyjazd”, bo u siebie gra zawsze dokładnie połowa drużyn.</p></div>
+    <div class="figure"><h4 style="margin-top:0">Drabina przerw (<code>search.py::break_ladder</code>)</h4>
+      <p class="mini">Zamiast pytać „zminimalizuj przerwy” pytamy po kolei: „czy jest terminarz z <b>dokładnie</b> 14 przerwami? A z 16? A z 18?” (liczba przerw jest zawsze parzysta). Ustalona liczba pozwala dopisać mocne ograniczenia, np. żadna drużyna nie ma więcej niż 1 + nadwyżka przerw, a w jednej kolejce przerwę mają najwyżej 2 + nadwyżka drużyn. Pierwszy znaleziony szczebel to <b>udowodnione minimum</b>, bo niższe są udowodnione jako niemożliwe. Jeśli któryś szczebel nie zdąży się rozstrzygnąć w swoim czasie, drabina staje, a resztę czasu dostaje zwykła optymalizacja: wynik jest poprawny, ale bez dowodu minimum.</p>
+      <p class="mini">Działa dla 1 rundy, parzystej ligi ≥ 12 drużyn, gdy test ocenia przerwy i nie ma warunków miękkich. Przy limicie 60 s: najpierw ok. 10% czasu zwykłej optymalizacji, potem szczeble (każdy do 60% pozostałego czasu). Przy krótkim limicie szczeble są tylko 1-sekundowymi próbami. W wersji końcowej drabina służy do L5; test oceniający wyłącznie K3 idzie kaskadą opisaną niżej.</p></div>
+  </div>
+  <div class="figure"><h4 style="margin-top:0">Kaskada K3 w modelu par (<code>search.py::k3_cascade</code>, <code>pairs.py::PairScheduleModel</code>)</h4>
+    <p class="mini">Gdy test ocenia wyłącznie K3 (liga parzysta od 12 drużyn, bez pauz), po zapisaniu pierwszego terminarza program buduje drugi model: <b>jedna zmienna na parę i kolejkę</b>, a kierunek meczu wynika ze zmiennych dom–wyjazd obu drużyn. Do tego modelu dopisujemy limit „żadna drużyna nie ma więcej niż <b>2</b> przerw” i żądamy wyniku lepszego od zapisanego. Gdy ta próba się wyczerpie, limit rośnie do <b>3</b> (w lidze dwurundowej najpierw tylko dla 1–2 drużyn), potem do <b>4</b>, a pozostały czas dostaje zwykła optymalizacja. Dolną granicę (N−2, 3N−6 albo wyższą, wynikającą z warunków testu) liczy <code>venues.py::analyse</code>; jej osiągnięcie kończy szukanie. Plik <code>patterns.py</code> zawiera dekompozycję „najpierw układ dom–wyjazd, potem mecze” (<code>PatternModel</code>, <code>FixtureModel</code>), używaną jako krótka próba, m.in. przy L5.</p>
+    <p class="mini">Wynik: <code>K3_02</code> (24 drużyny, 2 rundy) <b>68–70 przerw</b> zamiast 96–150 przed zmianą, dolna granica 66, cel jury 166. Przy 1 rdzeniu 70–72 zamiast 148–164. Na 80 ligach niewykorzystanych do strojenia: 3220 przerw zamiast 4110 (−22%), lepiej w 58 ligach, gorzej w 2. Ligi 24 drużyn z 2 rundami: średnio 71 (najgorzej 78) wobec 113 (najgorzej 130).</p>
+  </div>
+  <div class="figure">
+    <svg viewBox="0 0 900 260" width="100%" role="img" aria-label="Przebieg L5_02: zwykła optymalizacja i drabina przerw" id="ladderSvg"></svg>
+    <div class="cap">Przebieg wersji bazowej programu na <code>L5_02</code> (16 drużyn, wybór TV w każdej kolejce), 2 wątki, laptop. Pierwszy terminarz po 0,5 s, potem zwykła optymalizacja zbija przerwy z 92 do 20, ale nie potrafi udowodnić, że niżej się nie da (dolna granica 14). Drabina: „dokładnie 14” → udowodnione niemożliwe w 0,0 s; „dokładnie 16” → znalezione w 7,1 s. Wynik 16 = cel jury, koniec po 13 s z 60 s limitu. Wersja końcowa zawsze trafia cel jury (14 albo 16), a tam, gdzie cel to 16, kończy w 3–4 s zamiast 10–25 s.</div>
+  </div>
+
+  <h3>Kilka celów naraz: kolejność ważności</h3>
+  <p class="prose">Gdy test ocenia kilka rzeczy, łączymy je w jeden cel z wagami tak dobranymi, że poziom wyżej zawsze przebija sumę wszystkich niższych (cel leksykograficzny, <code>model.py::_add_quality_objective</code>): <b>warunki miękkie (K6–K8, K10, K12) → przerwy → K9 → życzenia klubów (K11, L6) → kilometry (X1)</b>. Gdy przerwy nie są oceniane, schodzą na koniec jako dogrywka. K9 kłóci się z minimum przerw (karta: „trzeba wybrać”), więc przy ocenianych przerwach schodzi pod nie.</p>
+
+  <h3>Zmiana w trakcie sezonu (K23)</h3>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Połowa sezonu już się odbyła i tego nie zmienimy. Nagle zamykają jeden stadion, a telewizja chce nowy mecz. Poprawiamy resztę kalendarza tak, żeby przestawić jak najmniej meczów, bo każdy przestawiony mecz to telefon do klubu, kibiców i telewizji.</div>
+  <ul class="prose">
+    <li>Kolejki 1–6 (<code>played_rounds</code>) są przypięte dokładnie jak w <code>previous_schedule</code> (<code>model.py::_pin_previous</code>).</li>
+    <li>Mecz jest „zmieniony”, jeśli ma inną kolejkę albo innego gospodarza. Cel: najmniej zmian (<code>_add_changes_objective</code>).</li>
+    <li><b>Naprawa przez wybór kolejek</b> (<code>search.py::round_repair</code>, <code>inseason.py</code>): najpierw wolno ruszać tylko kolejki, w których stary terminarz łamie nowe warunki. Potem pełny model dostaje limit „zmień najwyżej K kolejek” i sam wybiera, które otworzyć (kroki po ≤ 2 s, K rośnie o 1, gdy nie ma poprawy). Po każdej poprawie mały model z zamrożoną resztą terminarza doprowadza ją do końca (≤ 1,5 s). Pomiar wersji bazowej w Dockerze z limitami jury na 41 przypadkach z udowodnionym minimum (po 2 razy): w ligach 24–25 drużyn średnio 0,95 zmiany ponad minimum zamiast 2,32, najgorszy przypadek 6 zamiast 13; w ligach 16–20 drużyn minimum trafione w 26 z 26 przebiegów.</li>
+    <li><b>Model par dla dużych lig z pauzami</b> (<code>repair_pairs.py::RepairPairModel</code>, wybór w <code>v6.py::use_repair_pairs</code>): w ligach z pauzami od 21 drużyn naprawa po pierwszym zapisie używa jednej zmiennej na parę i dozwolony termin. Historia, zamrożone mecze, serie i warunki twarde pochodzą z tego samego <code>ScheduleModel</code>.</li>
+    <li><b>Dwa przełączniki wyłączone w <code>Dockerfile</code></b>: <code>TERMINARZ_K23_OPPONENTS=0</code> i <code>TERMINARZ_K23_BYE=0</code>. Pomiar na 41 przypadkach z udowodnionym minimum (po 2 razy) pokazał, że <code>K23_OPPONENTS</code> pogarsza wynik: suma zmian 1059 wobec 1024 po wyłączeniu, w ligach 20 drużyn 4/6 trafionych minimów wobec 6/6. Poza Dockerem CLI potrzebuje tych samych zmiennych środowiskowych; <code>app/server.py</code> ustawia je sam.</li>
+    <li>Wersja końcowa: na 63 przypadkach z niezależnie udowodnionym minimum trafia minimum w <b>60 z 63</b> (wersja bazowa: 57 z 63).</li>
+    <li>Skala jak w K3: 20% za poprawny terminarz, reszta liniowo między B i T. Testy jury (K23_01, K23_02 i cztery z puli API): 21, 10, 16, 10, 9 i 13 zmian; K23_01 → 21 (cel 21), K23_02 → 10 (cel jury 13).</li>
+  </ul>
+
+  <h3>Czas i odporność</h3>
+  <div class="scroll"><table>
+    <tr><th>Mechanizm</th><th>Po co</th><th>Gdzie</th></tr>
+    <tr><td>Budżet 8 s / 16,5 s / 54 s przy limitach jury 10 / 20 / 60 s, liczony od startu programu</td><td>limit jury obejmuje uruchomienie Pythona i import OR-Tools</td><td><code>solver.py::default_time_limit</code>, <code>cli.py</code></td></tr>
+    <tr><td>Wynik „w każdej chwili” (<i>anytime</i>)</td><td>po zabiciu programu zostaje najlepszy dotąd wynik</td><td><code>search.py::Best.offer</code></td></tr>
+    <tr><td>Zapis atomowy z prawami 0644</td><td>nigdy pół pliku; jury czyta plik spoza kontenera</td><td><code>cli.py::write_atomic</code></td></tr>
+    <tr><td>Awaria jednej strategii nie zabiera czasu pozostałym</td><td>wcześniej wyjątek zostawiał terminarz z ok. 100 przerwami</td><td><code>search.py::_guarded</code></td></tr>
+    <tr><td>Każdy nieoczekiwany wyjątek → <code>UNKNOWN</code></td><td>0 pkt zamiast −1 za zgadywanie</td><td><code>cli.py::main</code></td></tr>
+    <tr><td>Dane z BOM, UTF-16, śmieci w polach dodatkowych</td><td>nie mogą zmienić statusu testu</td><td><code>cli.py</code>, <code>instance.py</code></td></tr>
+  </table></div>
+
+  <h3>Mapa plików</h3>
+  <div class="scroll"><table>
+    <tr><th>Plik</th><th>Odpowiada za</th></tr>
+    <tr><td><code>src/terminarz/cli.py</code></td><td>punkt wejścia <code>solve</code>, zegar, atomowy zapis, „gorszy nie nadpisuje lepszego”</td></tr>
+    <tr><td><code>instance.py</code></td><td>wczytanie i sprawdzenie danych, <code>INVALID_INPUT</code> z nazwą pola</td></tr>
+    <tr><td><code>model.py</code></td><td>model CP-SAT: reguły ligi, warunki z danych, cele</td></tr>
+    <tr><td><code>search.py</code></td><td>strategie poprawiania i warianty (K30)</td></tr>
+    <tr><td><code>solver.py</code></td><td>przebieg jednego testu: twarde → poprawianie albo konflikt, naprawa (K21), K26</td></tr>
+    <tr><td><code>inseason.py</code></td><td>które kolejki starego terminarza łamią nowe warunki</td></tr>
+    <tr><td><code>pairs.py</code></td><td>model par do K3: jedna zmienna na parę i kolejkę, limit przerw na drużynę (kaskada 2, 3, 4)</td></tr>
+    <tr><td><code>patterns.py</code></td><td>dekompozycja „układ dom–wyjazd, potem mecze” (K3, L5)</td></tr>
+    <tr><td><code>repair_pairs.py</code></td><td>model par do K23 w ligach z pauzami od 21 drużyn</td></tr>
+    <tr><td><code>slots.py</code>, <code>venues.py</code></td><td>dozwolone terminy par, wymuszone miejsca gry i dolna granica przerw (<code>venues.py::analyse</code>)</td></tr>
+    <tr><td><code>v5.py</code>, <code>v6.py</code></td><td>przełączniki strategii czytane ze zmiennych środowiskowych <code>TERMINARZ_*</code></td></tr>
+    <tr><td><code>check.py</code></td><td>niezależny sprawdzacz terminarza bez OR-Tools, z komunikatami o naruszeniach</td></tr>
+    <tr><td><code>officials.py</code></td><td>sędziowie (K27, K28) i godziny meczów (K29) na gotowym terminarzu</td></tr>
+    <tr><td><code>travel.py</code></td><td>nasze rozszerzenie X1: kilometry wyjazdów w kolejkach w środku tygodnia</td></tr>
+  </table></div>
+  <div class="cols">
+    <div class="figure"><h4 style="margin-top:0">Jak dodać regułę (K32)</h4><p class="mini"><b>Twarda z id</b>: pole w <code>ID_FIELDS</code> + sprawdzenie w <code>instance.py</code>, gałąź w <code>_add_condition</code> (sama trafia do raportu konfliktu), funkcja w <code>HARD_RULES</code> w <code>check.py</code>. <b>Miękka</b>: kod w <code>SOFT_CODES</code>, funkcja w <code>SOFT_RULES</code> w <code>model.py</code> i <code>check.py</code>. <b>Nowy cel</b>: pozycja na liście <code>tiers</code>. Wzorzec pełnej nowej reguły: <code>travel.py</code> + <code>tests/test_travel.py</code>.</p></div>
+    <div class="figure"><h4 style="margin-top:0">X1: nasza reguła spoza katalogu</h4><p class="mini">Karta mówi, że podróże są poza modelem. Dodaliśmy je jako przykład rozwoju: pole <code>travel</code> z położeniem klubów i listą kolejek w środku tygodnia. Solver minimalizuje kilometry wyjazdów w tych kolejkach (po przerwach i życzeniach), a <code>max_midweek_km</code> jest warunkiem twardym. Pokaz: <code>examples/liga18_podroze.json</code>, <code>tools/travel_demo.py</code>.</p></div>
+  </div>
+  <div class="jury"><b>Powiedz jury: dlaczego CP-SAT, a nie heurystyka?</b>
+  „Heurystyka (np. algorytm genetyczny albo metoda kołowa z poprawkami) szybko znajduje terminarz, ale <b>nie umie udowodnić</b>, że go nie ma. A za fałszywe ‘nie da się’ jest −1, za ‘nie wiem’ 0, a testy bez rozwiązania są w każdej grupie, także w testach bazowych, od których zależy cała reszta. CP-SAT daje jedno i drugie, jest open source i w testach jury znajduje pierwszy terminarz w ułamku sekundy. Brute force odpada: 8,4 biliarda terminarzy już dla 8 drużyn.”</div>
+</section>
+
+<!-- ============================================================ 8 -->
+<section class="ch" id="testy">
+  <div class="chno">Rozdział 8</div>
+  <h2>Testy, środowisko jury i wyniki</h2>
+  <div class="kid"><b>Jak dla 5-latka</b>
+  Żeby nie oszukiwać samych siebie, mamy kilku niezależnych „sędziów”: walidator jury, nasz osobny sprawdzacz, bardzo prosty drugi solver napisany tylko z karty i maszynę, która wymyśla tysiące nowych lig. Jeśli którykolwiek sędzia się nie zgadza, szukamy błędu.</div>
+
+  <div class="kid"><b>Sprawdź sam</b>Obok tej strony leży notatnik <code>docs/pigulka/notatnik.ipynb</code>: na małych ligach uruchamiasz nasz solver, walidator jury i model kontrolny, psujesz terminarz i patrzysz, co łapie walidator. Start: <code>uv run --with jupyterlab jupyter lab docs/pigulka/notatnik.ipynb</code>. Wiedzę techniczną sprawdzisz w <a href="quiz.html">quizie</a> (54 pytania o model, optymalizację, sprzeczności, nowe reguły, czas i testy).</div>
+  <h3>Jak jury uruchamia program</h3>
+  <div class="figure"><div class="json" style="white-space:pre-wrap">docker build -t terminarz .
+docker run --rm --network=none --cpus=2 --memory=1g --pids-limit=128 --user 10000 --read-only \
+    --tmpfs /tmp:size=64m -v "$PWD/dane":/dane terminarz --input /dane/data.json --output /dane/result.json</div>
+  <div class="cap">Bez sieci, 2 rdzenie, 1 GB RAM, 128 procesów, UID 10000, system plików tylko do odczytu; zapis tylko w <code>/tmp</code> (64 MB) i katalogu wyniku (4 MB). Obraz: <code>python:3.12-slim</code> + <code>ortools==9.15.6755</code> (przypięta wersja), bajtkod kompilowany przy budowaniu, bo w kontenerze nie da się nic zapisać. Lokalnie: <code>uv sync && uv run solve --input … --output …</code>.</div></div>
+
+  <h3>Testy pod kategorie K33 (po 3 pkt, razem 15)</h3>
+  <p class="prose mini">W każdej kategorii jury daje po punkcie za: powtarzalne uruchomienie (stałe ziarno <code>20261212</code>), sprawdzenie oczekiwanego wyniku i pokazanie konkretnego błędu, który test wykrywa. Uruchomienie: <code>uv run pytest</code> (430 testów) i <code>uv run pytest -m perf</code> (13 testów wydajności). Testy aplikacji operatora: <code>tests/test_app.py</code>.</p>
+  <div class="scroll"><table>
+    <tr><th>Kategoria K33</th><th>Nasze pliki</th><th>Konkretny błąd, który test złapał</th></tr>
+    <tr><td>Testy reguł</td><td><code>test_check.py</code> (każda reguła osobno + zgodność z walidatorem jury), <code>test_catalogue.py</code>, <code>test_officials.py</code>, <code>test_travel.py</code></td><td>K24: skreślone mecze wycofanej drużyny liczyły się jako zmiany</td></tr>
+    <tr><td>Integracyjne całego programu</td><td><code>test_public.py</code> (solver + walidator jury na testach jawnych), testy CLI w <code>test_robustness.py</code></td><td>plik wyniku z prawami 0600 był nieczytelny spoza kontenera</td></tr>
+    <tr><td>Brzegowe i sprzeczne</td><td><code>test_robustness.py</code> (śmieciowe dane, BOM, awaria strategii), konflikty w <code>test_properties.py</code></td><td><code>"promoted": [{}]</code> kończyło poprawny test odpowiedzią <code>UNKNOWN</code></td></tr>
+    <tr><td>Generatywne / własności</td><td><code>test_properties.py</code>: 80 losowych lig 4 drużyn kontra pełne przeszukanie 384 terminarzy; <code>test_fuzz.py</code> + <code>tools/fuzz.py</code></td><td>fałszywe <code>INFEASIBLE</code>, konflikt nie-nieredukowalny, odpowiedź zależna od kolejności danych</td></tr>
+    <tr><td>Wydajność</td><td><code>test_performance.py</code> (<code>-m perf</code>): progi jakości i czasu na 2 wątkach</td><td>L5 bez drabiny nie dochodził do 14 przerw w 60 s; liga 25 z pauzami nie mieściła się w czasie</td></tr>
+  </table></div>
+
+  <h3>Generator własnych testów: skąd wiemy, że odpowiedź jest dobra</h3>
+  <div class="scroll"><table>
+    <tr><th>Sędzia</th><th>Co wykrywa</th></tr>
+    <tr><td><b>Test podłożony</b>: najpierw losowy poprawny terminarz, potem warunki odczytane z niego, więc rozwiązanie istnieje z definicji</td><td>fałszywe <code>INFEASIBLE_PROVEN</code> (u jury −1), <code>UNKNOWN</code></td></tr>
+    <tr><td><b>Walidator jury</b> z pakietu na każdym terminarzu</td><td>złamana reguła, zła liczba przerw w <code>penalties</code></td></tr>
+    <tr><td><b>Model kontrolny</b> <code>tools/oracle.py</code>: celowo naiwny, napisany tylko z karty i walidatora, bez zaglądania do solvera</td><td>fałszywy brak rozwiązania, konflikt niesprzeczny albo za długi, wynik gorszy od udowodnionego minimum</td></tr>
+    <tr><td><b>Bliźniak</b>: te same dane po przemianowaniu drużyn i przetasowaniu list</td><td>odpowiedź zależną od kolejności (API też tasuje)</td></tr>
+    <tr><td>Zatrzymanie po limicie jury w kontenerze</td><td>przekroczenie czasu</td></tr>
+  </table></div>
+
+  <h3>Wyniki na testach jawnych</h3>
+  <p class="prose mini">Z plików <code>results/public/*.result.json</code> i celów jury z <code>pakiet/tests/README.md</code>. Walidator jury (<code>python -m validator</code> z pakietu) daje <b>PASS na wszystkich 45 testach jawnych</b>, a każdy oceniany w nich warunek ma ocenę 1. Poniżej tylko testy, w których jakość jest na skali:</p>
+  <div class="scroll"><table id="resTable"></table></div>
+  <p class="prose mini">W tabeli <code>K3_02</code> ma wartość 70; w powtórzeniach wychodzi 68–70 (dolna granica 66). Pozostałe testy K3 z puli API: 20, 68–70, 26 i 30–32 przerw.</p>
+  <p class="prose mini"><b>Obraz końcowy.</b> Pomiar 130 testów (45 jawnych + 85 z puli API) w kontenerach z limitami jury (<code>tools/bench_docker.py</code>): <b>195,00/195 przy 2 rdzeniach i przy 1 rdzeniu</b>, po 3 powtórzenia, 780 przebiegów, 0 niepełnych ocen, 0 zabitych po limicie. API jury: <b>85/85 testów PASS</b>, wszystkie oceny warunków 1,0, podgląd 195/195. MacBook Air M1 (colima, 4 rdzenie, 6 GB): 45/45 testów jawnych, pierwszy plik wyniku po 0,4–1,1 s, najdłuższy test 16,7 s z 20 s. To <b>podgląd</b>: o punktach decydują testy ukryte na zamrożonym kodzie. Sprawdzenie na bieżąco: <code>uv run python tools/api.py status</code>.</p>
+
+  <div class="warn"><b>Znane słabe miejsca (powiedz uczciwie, jeśli zapytają)</b>
+  <ul style="margin:.3rem 0;padding-left:1.2rem">
+    <li><b>K3 przy 14 drużynach w jednej rundzie</b>: wersja bazowa (drabina) trafia minimum częściej niż końcowa: 27 z 33 wobec 19 z 33. Terminarz jest poprawny, różnica dotyczy tylko liczby przerw.</li>
+    <li><b>Bardzo duże konflikty (80 i więcej warunków)</b>: w 20 s nie zawsze skracamy je do końca. W kampanii jedna uwaga: liga 17 drużyn ze 114 warunkami, konflikt prawdziwy, ale nie w pełni skrócony; tak samo w wersji bazowej. Testy K19/K20 jury mają 8 drużyn.</li>
+    <li><b>L5_p02 przy 1 rdzeniu i dużym obciążeniu maszyny</b>: zachowanie jest dwumodalne (przebiegi dzielą się na dwie grupy). W pomiarze przy 1 rdzeniu wersja końcowa trafiła cel 15 razy na 15, bazowa 8 na 15.</li>
+    <li><b>K23</b>: minimum trafione w 60 z 63 przypadków z udowodnionym minimum, czyli w 3 zostaje więcej zmian niż minimum. Terminarz jest poprawny, ocena częściowa.</li>
+  </ul></div>
+</section>
+
+<!-- ============================================================ 9 -->
+<section class="ch" id="sciaga">
+  <div class="chno">Rozdział 9</div>
+  <h2>Pytania jury: fiszki</h2>
+  <p class="prose">Przeczytaj pytanie, odpowiedz na głos, dopiero potem odkryj odpowiedź. Fiszki oznaczone jako „umiem” przeglądarka zapamięta. Do druku: wszystkie odpowiedzi pokazują się automatycznie.</p>
+  <div class="row filters" id="filters"></div>
+  <div class="row" style="margin:.6rem 0">
+    <button class="btn" id="fcShuffle">Przetasuj</button>
+    <button class="btn" id="fcOpenAll">Odkryj wszystkie</button>
+    <button class="btn" id="fcHideKnown">Ukryj te, które umiem</button>
+    <button class="btn" id="fcResetKnown">Wyzeruj postęp</button>
+    <span class="mini" id="fcCount"></span>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <h3>Stan przy oddaniu</h3>
+  <ul class="prose">
+    <li><b>Licencja Apache 2.0</b>: pliki <code>LICENSE</code> i <code>NOTICE</code>. Katalog <code>pakiet/</code> to materiał organizatora i nie jest nią objęty (<code>pakiet/UWAGA.md</code>).</li>
+    <li><b>Aplikacja operatora K31 (20 pkt)</b> w katalogu <code>app/</code>: wprowadzenie wyboru TV i przeliczenie (5), czytelny raport sprzeczności (5), widok terminarza i macierzy dom–wyjazd (5), eksport do CSV (5). Testy: <code>tests/test_app.py</code>.</li>
+    <li><b>Solver końcowy</b> = solver bazowy + strategie optymalizacji dodane 12/13.12 (<code>pairs.py</code>, <code>patterns.py</code>, <code>repair_pairs.py</code>, <code>slots.py</code>, <code>venues.py</code>, <code>v5.py</code>, <code>v6.py</code>); opis w <code>docs/optymalizacje.md</code> i <code>docs/v3.md</code>–<code>docs/v6.md</code>.</li>
+    <li><b>Pomiar końcowego obrazu</b>: 130 testów w limitach jury, 195,00/195 przy 2 rdzeniach i przy 1 rdzeniu; API jury 85/85 PASS.</li>
+  </ul>
+</section>
+
+</main>
+</div>
+
+<script>
+"use strict";
+window.onerror = function (msg, src, line) {
+  var e = document.getElementById("err");
+  e.style.display = "block";
+  e.textContent = "Błąd skryptu: " + msg + " (wiersz " + line + ")";
+};
+var $ = function (id) { return document.getElementById(id); };
+function el(tag, attrs, html) {
+  var n = document.createElement(tag);
+  if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+  if (html != null) n.innerHTML = html;
+  return n;
+}
+var REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var store = (function () {
+  try { localStorage.setItem("_t", "1"); localStorage.removeItem("_t"); return localStorage; }
+  catch (e) { var m = {}; return { getItem: function (k) { return m[k] || null; }, setItem: function (k, v) { m[k] = v; } }; }
+})();
+
+/* ------------------------------------------------------------------ dane base_01 */
+var TEAMS = ["Legia", "Polonia", "Wisla", "Lech", "Rakow", "Jagiellonia", "Pogon", "Gornik"];
+var NAME = { Legia: "Legia", Polonia: "Polonia", Wisla: "Wisła", Lech: "Lech", Rakow: "Raków", Jagiellonia: "Jagiellonia", Pogon: "Pogoń", Gornik: "Górnik" };
+var SHORT = { Legia: "LEG", Polonia: "POL", Wisla: "WIS", Lech: "LPO", Rakow: "RAK", Jagiellonia: "JAG", Pogon: "POG", Gornik: "GÓR" };
+SHORT.Lech = "LCH";
+var BASE01 = [[1,"Polonia","Gornik"],[1,"Wisla","Jagiellonia"],[1,"Lech","Legia"],[1,"Rakow","Pogon"],[2,"Legia","Polonia"],[2,"Jagiellonia","Lech"],[2,"Pogon","Wisla"],[2,"Gornik","Rakow"],[3,"Polonia","Rakow"],[3,"Wisla","Legia"],[3,"Lech","Pogon"],[3,"Jagiellonia","Gornik"],[4,"Legia","Jagiellonia"],[4,"Rakow","Wisla"],[4,"Pogon","Polonia"],[4,"Gornik","Lech"],[5,"Legia","Gornik"],[5,"Wisla","Polonia"],[5,"Lech","Rakow"],[5,"Jagiellonia","Pogon"],[6,"Polonia","Jagiellonia"],[6,"Wisla","Lech"],[6,"Rakow","Legia"],[6,"Pogon","Gornik"],[7,"Legia","Pogon"],[7,"Lech","Polonia"],[7,"Jagiellonia","Rakow"],[7,"Gornik","Wisla"]];
+var TV = [{ id: "TV1", round: 3, teams: ["Legia", "Wisla"] }, { id: "TV2", round: 5, teams: ["Lech", "Rakow"], home: "Lech" }];
+var PAIRS = [{ id: "B1", teams: ["Legia", "Polonia"] }];
+var ROUNDS = 7, MAXSTREAK = 3;
+function isTv(m) {
+  return TV.some(function (t) { return t.round === m.r && t.teams.indexOf(m.h) >= 0 && t.teams.indexOf(m.a) >= 0; });
+}
+
+/* ------------------------------------------------------------------ 1. hero */
+(function hero() {
+  var board = $("heroBoard"), timers = [];
+  function render(filled) {
+    board.innerHTML = "";
+    for (var r = 1; r <= ROUNDS; r++) {
+      var col = el("div", { "class": "fx-col" }, "<h4>Kolejka " + r + "</h4>");
+      BASE01.filter(function (m) { return m[0] === r; })
+        .sort(function (a, b) { return isTv({ r: b[0], h: b[1], a: b[2] }) - isTv({ r: a[0], h: a[1], a: a[2] }); })
+        .forEach(function (m) {
+          var tv = isTv({ r: m[0], h: m[1], a: m[2] });
+          var c = el("div", { "class": "fx" + (tv ? " tv" : "") }, tv ? NAME[m[1]] + " – " + NAME[m[2]] : "?");
+          c.dataset.txt = NAME[m[1]] + " – " + NAME[m[2]];
+          col.appendChild(c);
+        });
+      board.appendChild(col);
+    }
+  }
+  render();
+  $("heroGo").onclick = function () {
+    timers.forEach(clearTimeout); timers = [];
+    var cells = [].slice.call(board.querySelectorAll(".fx:not(.tv)"));
+    cells.forEach(function (c, i) {
+      timers.push(setTimeout(function () { c.textContent = c.dataset.txt; c.classList.add("set"); }, REDUCED ? 0 : i * 60));
+    });
+  };
+  $("heroReset").onclick = function () { timers.forEach(clearTimeout); render(); };
+})();
+
+/* ------------------------------------------------------------------ 2. JSON */
+(function jsonView() {
+  var HELP = {
+    schema_version: "Wersja formatu danych, zawsze \"1.0\". Program może ją pominąć.",
+    teams: "Lista drużyn. W zadaniu bazowym zawsze 8; w katalogu 9–25. Nazwy to napisy i w wyniku trzeba je zapisać dokładnie tak samo.",
+    legs: "Liczba rund: 1 = każdy z każdym raz (8 drużyn: 7 kolejek, 28 meczów), 2 = dwa razy z lustrem (14 kolejek, 56 meczów). Warunek K1.",
+    tv_picks: "Wybory telewizji (H4). Każdy ma id, kolejkę (round), parę (teams) i opcjonalnie gospodarza (home). TV1: Legia gra z Wisłą w 3. kolejce u którejkolwiek z nich. TV2: Lech podejmuje Raków w 5. kolejce.",
+    id: "Identyfikator warunku. To on trafia do pola conflict w wyniku, gdy terminarza nie ma. W API identyfikatory są przy każdym pobraniu inne.",
+    round: "Numer kolejki (jeden termin gier), liczba całkowita od 1. Po angielsku round = kolejka, a nie runda!",
+    home: "Opcjonalny gospodarz meczu wybranego przez TV. Bez tego pola mecz może być u którejkolwiek z dwóch drużyn.",
+    security_pairs: "Pary bezpieczeństwa (H5): obie drużyny nie mogą być gospodarzami w tej samej kolejce, bo policja nie obstawi dwóch meczów podwyższonego ryzyka w jednym mieście. Mogą grać ze sobą i mogą obie grać na wyjeździe (w 1 rundzie).",
+    scored: "Warunki punktowane w tym teście. Tu K5 (jak najmniej przerw) i K6 (bez przerw na początku i końcu). Na tej podstawie nasz program wybiera, co optymalizować (search.py::objective_for).",
+    teams_pair: "Para drużyn meczu. Kolejność nazw nie oznacza gospodarza."
+  };
+  var J = [
+    '{',
+    '  <k>"schema_version"</k>: <s>"1.0"</s>,',
+    '  <k>"teams"</k>: [<s>"Legia"</s>, <s>"Polonia"</s>, <s>"Wisla"</s>, <s>"Lech"</s>, <s>"Rakow"</s>, <s>"Jagiellonia"</s>, <s>"Pogon"</s>, <s>"Gornik"</s>],',
+    '  <k>"legs"</k>: <n>1</n>,',
+    '  <k>"tv_picks"</k>: [',
+    '    {<k data-h="id">"id"</k>: <s>"TV1"</s>, <k data-h="round">"round"</k>: <n>3</n>, <k data-h="teams_pair">"teams"</k>: [<s>"Legia"</s>, <s>"Wisla"</s>]},',
+    '    {<k data-h="id">"id"</k>: <s>"TV2"</s>, <k data-h="round">"round"</k>: <n>5</n>, <k data-h="teams_pair">"teams"</k>: [<s>"Lech"</s>, <s>"Rakow"</s>], <k data-h="home">"home"</k>: <s>"Lech"</s>}',
+    '  ],',
+    '  <k>"security_pairs"</k>: [{<k data-h="id">"id"</k>: <s>"B1"</s>, <k data-h="teams_pair">"teams"</k>: [<s>"Legia"</s>, <s>"Polonia"</s>]}],',
+    '  <k>"scored"</k>: [<s>"K5"</s>, <s>"K6"</s>]',
+    '}'
+  ].join("\n");
+  var html = J.replace(/<k( data-h="([a-z_]+)")?>"([a-z_]+)"<\/k>/g, function (_, a, h, name) {
+    return '<span class="k" tabindex="0" data-h="' + (h || name) + '">"' + name + '"</span>';
+  }).replace(/<s>/g, '<span class="s">').replace(/<\/s>/g, "</span>")
+    .replace(/<n>/g, '<span class="n">').replace(/<\/n>/g, "</span>");
+  $("jsonView").innerHTML = html;
+  var help = $("jsonHelp");
+  [].forEach.call(document.querySelectorAll("#jsonView .k"), function (k) {
+    function show() {
+      [].forEach.call(document.querySelectorAll("#jsonView .k.on"), function (o) { o.classList.remove("on"); });
+      k.classList.add("on");
+      var key = k.dataset.h;
+      help.innerHTML = "<b><code>" + (key === "teams_pair" ? "teams" : key) + "</code></b><br>" + HELP[key];
+    }
+    k.addEventListener("mouseenter", show); k.addEventListener("focus", show); k.addEventListener("click", show);
+  });
+})();
+
+/* ------------------------------------------------------------------ 3. sprawdzanie terminarza (H2-H6, przerwy) */
+function checkSchedule(ms, opts) {
+  opts = opts || {};
+  var teams = opts.teams || TEAMS, R = opts.rounds || ROUNDS, tv = opts.tv || TV, pairs = opts.pairs || PAIRS, k = opts.maxStreak || MAXSTREAK;
+  var v = [], where = {};
+  teams.forEach(function (t) { where[t] = {}; });
+  ms.forEach(function (m) {
+    (where[m.h][m.r] = where[m.h][m.r] || []).push("H");
+    (where[m.a][m.r] = where[m.a][m.r] || []).push("A");
+  });
+  for (var r = 1; r <= R; r++) teams.forEach(function (t) {
+    var n = (where[t][r] || []).length;
+    if (n !== 1) v.push("H2: " + NAME[t] + " gra w kolejce " + r + " " + (n === 0 ? "ani razu" : n + " razy"));
+  });
+  var seen = {};
+  ms.forEach(function (m) { var p = [m.h, m.a].sort().join("|"); seen[p] = (seen[p] || 0) + 1; });
+  for (var i = 0; i < teams.length; i++) for (var j = i + 1; j < teams.length; j++) {
+    var p = [teams[i], teams[j]].sort().join("|"), c = seen[p] || 0;
+    if (c !== 1) v.push("H3: " + NAME[teams[i]] + "–" + NAME[teams[j]] + " gra " + c + " razy");
+  }
+  tv.forEach(function (t) {
+    var m = ms.filter(function (m) { return m.r === t.round && t.teams.indexOf(m.h) >= 0 && t.teams.indexOf(m.a) >= 0; })[0];
+    if (!m) v.push("H4 (" + t.id + "): " + NAME[t.teams[0]] + "–" + NAME[t.teams[1]] + " nie gra w kolejce " + t.round);
+    else if (t.home && m.h !== t.home) v.push("H4 (" + t.id + "): gospodarzem w kolejce " + t.round + " ma być " + NAME[t.home]);
+  });
+  for (r = 1; r <= R; r++) pairs.forEach(function (p) {
+    var a = (where[p.teams[0]][r] || [])[0], b = (where[p.teams[1]][r] || [])[0];
+    if (a === "H" && b === "H") v.push("H5 (" + p.id + "): " + NAME[p.teams[0]] + " i " + NAME[p.teams[1]] + " obie u siebie w kolejce " + r);
+  });
+  var breaks = 0, brk = {}, k6 = true;
+  teams.forEach(function (t) {
+    var run = 0, prev = null;
+    for (var r = 1; r <= R; r++) {
+      var s = (where[t][r] || [])[0] || null;
+      if (s && s === prev) {
+        run++; breaks++; brk[t + "|" + r] = true;
+        if (r === 2 || r === R) k6 = false;
+      } else run = s ? 1 : 0;
+      if (s && run === k + 1) v.push("H6: " + NAME[t] + " gra " + (s === "H" ? "u siebie" : "na wyjeździe") + " " + (k + 1) + " razy z rzędu (do kolejki " + r + ")");
+      prev = s;
+    }
+  });
+  return { violations: v, breaks: breaks, brk: brk, k6: k6, where: where };
+}
+
+/* ------------------------------------------------------------------ 3. interaktywny terminarz */
+(function boardDemo() {
+  var ms, sel = null;
+  function reset() { ms = BASE01.map(function (m) { return { r: m[0], h: m[1], a: m[2] }; }); sel = null; render(); }
+  var moveSel = $("bMoveTo"), swapSel = $("bSwapWith");
+  for (var r = 1; r <= ROUNDS; r++) { moveSel.appendChild(el("option", { value: r }, String(r))); swapSel.appendChild(el("option", { value: r }, String(r))); }
+  function render() {
+    var res = checkSchedule(ms), t = $("board");
+    t.innerHTML = "";
+    var head = el("tr"); head.appendChild(el("th"));
+    for (var r = 1; r <= ROUNDS; r++) head.appendChild(el("th", null, "Kol. " + r));
+    t.appendChild(head);
+    TEAMS.forEach(function (team) {
+      var tr = el("tr"); tr.appendChild(el("th", { "class": "team" }, NAME[team]));
+      for (var r = 1; r <= ROUNDS; r++) {
+        var mine = ms.filter(function (m) { return m.r === r && (m.h === team || m.a === team); });
+        var td = el("td"), c;
+        if (mine.length === 0) c = el("div", { "class": "cell none" }, "brak<br><small>meczu</small>");
+        else if (mine.length > 1) c = el("div", { "class": "cell multi" }, mine.length + " mecze<br><small>naraz!</small>");
+        else {
+          var m = mine[0], home = m.h === team, opp = home ? m.a : m.h;
+          c = el("div", { "class": "cell " + (home ? "H" : "A") + (isTv(m) ? " tv" : "") + (res.brk[team + "|" + r] ? " brk" : "") + (sel === m ? " sel" : ""), tabindex: "0", role: "button", "aria-label": NAME[team] + ", kolejka " + r + ": " + (home ? "u siebie z " : "na wyjeździe u ") + NAME[opp] },
+            (home ? "u siebie" : "wyjazd") + "<br><small>" + NAME[opp] + "</small>");
+          (function (m) {
+            c.onclick = function () { sel = (sel === m ? null : m); render(); };
+            c.onkeydown = function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.onclick(); } };
+          })(m);
+        }
+        td.appendChild(c); tr.appendChild(td);
+      }
+      t.appendChild(tr);
+    });
+    $("bFlip").disabled = moveSel.disabled = swapSel.disabled = !sel;
+    if (sel) { moveSel.value = sel.r; swapSel.value = sel.r; }
+    $("selInfo").innerHTML = sel ? "Zaznaczony mecz: <b>" + NAME[sel.h] + " – " + NAME[sel.a] + "</b> (gospodarz " + NAME[sel.h] + "), kolejka " + sel.r + (isTv(sel) ? " · wybór TV" : "") : "Nic nie zaznaczono. Kliknij dowolne pole meczu.";
+    var ok = res.violations.length === 0;
+    $("verdict").innerHTML =
+      '<span class="stat"><b>' + (ok ? "poprawny" : "niepoprawny") + '</b>terminarz</span>' +
+      '<span class="stat"><b>' + res.violations.length + '</b>naruszeń warunków twardych</span>' +
+      '<span class="stat"><b>' + res.breaks + '</b>przerw (minimum dla 8 drużyn: 6)</span>' +
+      '<span class="stat"><b>' + (res.k6 ? "tak" : "nie") + '</b>K6: bez przerw na początku i końcu</span>' +
+      (ok ? '<p class="mini">Walidator jury odpowiedziałby: <code>PASS – valid schedule</code>.</p>' : "<ul>" + res.violations.slice(0, 12).map(function (x) { return "<li>" + x + "</li>"; }).join("") + (res.violations.length > 12 ? "<li>… i " + (res.violations.length - 12) + " więcej</li>" : "") + "</ul>");
+  }
+  $("bFlip").onclick = function () { if (!sel) return; var h = sel.h; sel.h = sel.a; sel.a = h; render(); };
+  moveSel.onchange = function () { if (!sel) return; sel.r = +moveSel.value; render(); };
+  swapSel.onchange = function () {
+    if (!sel) return; var a = sel.r, b = +swapSel.value; if (a === b) return;
+    ms.forEach(function (m) { if (m.r === a) m.r = b; else if (m.r === b) m.r = a; });
+    render();
+  };
+  $("bReset").onclick = reset;
+  reset();
+})();
+
+/* ------------------------------------------------------------------ 4. lustro */
+(function mirror() {
+  var L = ["H", "A", "A", "H", "A", "H", "A"], P = ["A", "H", "A", "A", "H", "A", "H"], shown = false;
+  function strip(name, seq, spring, other) {
+    var s = '<div class="mini" style="margin-top:.5rem"><b>' + name + "</b></div><div class=\"strip\">";
+    seq.forEach(function (x, i) {
+      var bad = other && x === "H" && other[i] === "H";
+      s += '<span class="' + x + (bad ? " x" : "") + '" title="kolejka ' + (i + 1) + '">' + (x === "H" ? "D" : "W") + "</span>";
+    });
+    if (spring) {
+      s += '<span class="gap"></span>';
+      seq.forEach(function (x, i) {
+        var f = x === "H" ? "A" : "H", fo = other ? (other[i] === "H" ? "A" : "H") : null, bad = fo && f === "H" && fo === "H";
+        s += '<span class="' + f + (bad ? " x" : "") + '" title="kolejka ' + (i + 8) + '">' + (f === "H" ? "D" : "W") + "</span>";
+      });
+    }
+    return s + "</div>";
+  }
+  function render() {
+    $("mirrorView").innerHTML =
+      '<div class="mini" style="color:var(--muted)">kolejki 1–7 (jesień)' + (shown ? ' · kolejki 8–14 (wiosna, gospodarze zamienieni)' : "") + "</div>" +
+      strip("Legia", L, shown, P) + strip("Polonia", P, shown, L);
+    $("mirrorCap").innerHTML = shown
+      ? "Kolejka 3: obie na wyjeździe (W, W). W lustrzanej kolejce 10 obie są u siebie (czerwone), a to łamie H5. Wniosek: w dwóch rundach para bezpieczeństwa musi w każdej kolejce mieć <b>dokładnie jednego</b> gospodarza. To przykład poglądowy."
+      : "Jesień wygląda dobrze: nigdy obie u siebie naraz.";
+    $("mirrorBtn").textContent = shown ? "Ukryj wiosnę" : "Pokaż wiosnę";
+  }
+  $("mirrorBtn").onclick = function () { shown = !shown; render(); };
+  render();
+})();
+
+/* ------------------------------------------------------------------ stepper */
+function stepper(prefix, steps, renderStep) {
+  var i = 0, dots = $(prefix + "Dots");
+  steps.forEach(function () { dots.appendChild(el("i")); });
+  function go() {
+    renderStep(i);
+    [].forEach.call(dots.children, function (d, k) { d.classList.toggle("on", k <= i); });
+    $(prefix + "Prev").disabled = i === 0; $(prefix + "Next").disabled = i === steps.length - 1;
+  }
+  $(prefix + "Prev").onclick = function () { if (i > 0) { i--; go(); } };
+  $(prefix + "Next").onclick = function () { if (i < steps.length - 1) { i++; go(); } };
+  go();
+}
+
+/* ------------------------------------------------------------------ 5. łamigłówka */
+(function puzzle() {
+  function col(title, items) {
+    return '<div class="fx-col" style="display:inline-block;min-width:200px;margin-right:10px;vertical-align:top"><h4>' + title + "</h4>" +
+      items.map(function (x) { return '<div class="fx ' + (x[1] || "") + '">' + x[0] + "</div>"; }).join("") + "</div>";
+  }
+  var S = [
+    [col("Kolejka 1", [["Legia – Wisła", "tv"], ["Lech – Raków", "tv"], ["Jagiellonia – Pogoń", "tv"], ["?"]]) + col("Kolejka 5", [["Polonia – Górnik", "tv"], ["?"], ["?"], ["?"]]),
+      "Telewizja wybiera trzy mecze w 1. kolejce i mecz Polonia–Górnik w 5. kolejce. Żadna drużyna nie jest wybrana dwa razy w jednej kolejce, więc na pierwszy rzut oka wszystko gra."],
+    [col("Kolejka 1", [["Legia – Wisła", "tv"], ["Lech – Raków", "tv"], ["Jagiellonia – Pogoń", "tv"], ["Polonia, Górnik: wolni", ""]]) + col("Kolejka 5", [["Polonia – Górnik", "tv"], ["?"], ["?"], ["?"]]),
+      "W 1. kolejce każdy musi zagrać (H2). Sześć drużyn jest już zajętych. Zostają tylko Polonia i Górnik."],
+    [col("Kolejka 1", [["Legia – Wisła", "tv"], ["Lech – Raków", "tv"], ["Jagiellonia – Pogoń", "tv"], ["Polonia – Górnik", "set"]]) + col("Kolejka 5", [["Polonia – Górnik", "tv"], ["?"], ["?"], ["?"]]),
+      "Więc Polonia i Górnik muszą zagrać ze sobą właśnie w 1. kolejce."],
+    [col("Kolejka 1", [["Legia – Wisła", "tv"], ["Lech – Raków", "tv"], ["Jagiellonia – Pogoń", "tv"], ["Polonia – Górnik", "set"]]) + col("Kolejka 5", [["Polonia – Górnik ✗", "tv\" style=\"background:var(--bad-bg);color:var(--bad)"], ["?"], ["?"], ["?"]]),
+      "W jednej rundzie para gra tylko raz (H3), a telewizja chce ich w 5. kolejce. <b>Sprzeczność.</b> Odpowiedź: <code>INFEASIBLE_PROVEN</code>, <code>conflict</code>: wszystkie cztery wybory. Usunięcie któregokolwiek z nich rozwiązuje problem, więc zbiór jest nieredukowalny."]
+  ];
+  stepper("pz", S, function (i) { $("pzStage").innerHTML = '<div style="overflow-x:auto">' + S[i][0] + '</div><p class="mini">' + S[i][1] + "</p>"; });
+})();
+
+/* ------------------------------------------------------------------ 5. filtr usuwania */
+(function deletion() {
+  var C = [["TV1", "Polonia–Górnik w kol. 2"], ["TV2", "Legia u siebie z Polonią w kol. 4"], ["TV3", "Legia–Lech w kol. 6"], ["TV4", "Wisła–Pogoń w kol. 6"], ["TV5", "Jagiellonia–Raków w kol. 6"], ["B1", "para Legia–Wisła"]];
+  var outcome = { TV1: "keep", TV2: "drop", TV3: "keep", TV4: "keep", TV5: "keep", B1: "drop" };
+  var steps = [null].concat(C.map(function (c) { return c[0]; })).concat(["end"]);
+  stepper("dl", steps, function (i) {
+    var cur = steps[i], decided = {};
+    for (var k = 1; k < i && k <= C.length; k++) decided[steps[k]] = outcome[steps[k]];
+    if (cur === "end") for (k = 1; k <= C.length; k++) decided[steps[k]] = outcome[steps[k]];
+    $("dlConds").innerHTML = C.map(function (c) {
+      var cls = c[0] === cur ? "test" : (decided[c[0]] || "");
+      return '<span class="cond ' + cls + '">' + c[0] + ' <small style="font-weight:400">' + c[1] + "</small></span>";
+    }).join("");
+    var txt;
+    if (cur === null) txt = "Start: wszystkie 6 warunków testu <code>base_04</code>. Solver udowodnił, że razem są sprzeczne.";
+    else if (cur === "end") txt = "Wynik: <b>TV1, TV3, TV4, TV5</b>, czyli dokładnie minimalny konflikt z odpowiedzi jury. W 6. kolejce trzy mecze TV zostawiają wolne tylko Polonię i Górnika, a TV chce ich meczu w 2. kolejce. Każdy z czterech jest niezbędny, więc zbiór jest nieredukowalny (K20). Jest mniejszy niż lista wszystkich warunków (K19).";
+    else {
+      var keep = outcome[cur] === "keep", d = C.filter(function (c) { return c[0] === cur; })[0][1];
+      txt = "Próbujemy bez <b>" + cur + "</b> (" + d + "). " + (keep
+        ? "Solver znajduje terminarz, więc bez " + cur + " sprzeczność znika. <b>" + cur + " jest niezbędny i zostaje</b> (czerwony)."
+        : "Solver nadal dowodzi sprzeczności, więc " + cur + " nie jest potrzebny. <b>Wyrzucamy go na stałe</b> (przekreślony).");
+    }
+    $("dlStage").innerHTML = '<p class="mini">' + txt + "</p>";
+  });
+})();
+
+/* ------------------------------------------------------------------ 6. punkty */
+var GROUPS = [
+  { name: "Lustro K1", pts: 10, color: "#0E3B2E", items: [["K1", "2 rundy z lustrem", 10]] },
+  { name: "Jakość K5–K8", pts: 30, color: "#2F7D4F", items: [["K5", "najmniej przerw (skala)", 10], ["K6", "bez przerw na początku i końcu", 5], ["K7", "limit przerw drużyny", 10], ["K8", "równowaga dom–wyjazd w połowach rundy", 5]] },
+  { name: "Twarde K13–K18", pts: 45, color: "#4E8F6A", items: [["K13", "zakaz gry u siebie", 5], ["K14", "nakaz gry u siebie", 5], ["K15", "mecz zakazany w kolejkach", 5], ["K16", "mecze rozdzielone", 10], ["K17", "grupy bezpieczeństwa", 10], ["K18", "inny limit serii", 10]] },
+  { name: "Sprzeczność K19–K20", pts: 25, color: "#C8243A", items: [["K19", "prawdziwy konflikt, mniejszy niż wszystko", 10], ["K20", "konflikt nieredukowalny", 15]] },
+  { name: "Liga 16: L1, L2, L4, L5", pts: 45, color: "#34569A", items: [["L1", "16 drużyn, 1 runda", 10], ["L2", "16 drużyn, 2 rundy", 10], ["L4", "bezpieczeństwo w kilku miastach", 10], ["L5", "najmniej przerw (skala)", 15]] },
+  { name: "Etap 2: K3, K4, K23", pts: 40, color: "#5C77B5", items: [["K3", "najmniej przerw, 16/20/24 drużyny, 20 s (skala 0,2–1)", 15], ["K4", "liga nieparzysta z pauzami, 9/17/25", 10], ["K23", "zmiana w sezonie, najmniej zmian (skala 0,2–1)", 15]] },
+  { name: "Jury: K31–K33", pts: 55, color: "#B08A00", items: [["K31", "aplikacja operatora (pokaz 10 min)", 20], ["K32", "kod i dokumentacja", 20], ["K33", "testy automatyczne", 15]] }
+];
+(function bars() {
+  var total = GROUPS.reduce(function (s, g) { return s + g.pts; }, 0), b = $("bars");
+  GROUPS.forEach(function (g, i) {
+    var d = el("div", { style: "flex:" + g.pts + ";background:" + g.color + ";cursor:pointer", tabindex: "0", role: "button", title: g.name + ": " + g.pts + " pkt" }, g.pts);
+    d.onclick = d.onkeydown = function (e) {
+      if (e.type === "keydown" && e.key !== "Enter") return;
+      var rows = g.items.map(function (it) {
+        var status = it[0] === "K31" ? '<span class="pill ok">aplikacja w app/</span>' : it[0] === "K32" ? '<span class="pill ok">gotowe, Apache 2.0</span>' : it[0] === "K33" ? '<span class="pill ok">5 kategorii pokrytych</span>' : '<span class="pill ok">jawne: zaliczone</span>';
+        return "<tr><td>" + it[0] + "</td><td>" + it[1] + '</td><td class="num">' + it[2] + "</td><td>" + status + "</td></tr>";
+      }).join("");
+      $("barDetail").innerHTML = "<b>" + g.name + "</b> (" + g.pts + " pkt)<div class=\"scroll\"><table><tr><th>Kod</th><th>Warunek</th><th class=\"num\">Pkt</th><th>U nas</th></tr>" + rows + "</table></div>";
+    };
+    b.appendChild(d);
+    var lg = el("span", { style: "cursor:pointer" }, '<i class="sw" style="background:' + g.color + '"></i>' + g.name + " (" + g.pts + ")");
+    lg.onclick = function () { d.onclick({ type: "click" }); };
+    $("barLegend").appendChild(lg);
+    if (i === 0) d.onclick({ type: "click" });
+  });
+  if (total !== 250) throw new Error("suma punktów " + total + " ≠ 250");
+})();
+
+function scaleScore(kind, B, T, X) {
+  var f;
+  if (B === T) f = X <= T ? 1 : 0;
+  else f = Math.max(0, Math.min(1, (B - X) / (B - T)));
+  return kind === "k3" ? 0.2 + 0.8 * f : f;
+}
+(function calc() {
+  function upd() {
+    var k = $("scKind").value, B = +$("scB").value, T = +$("scT").value, X = +$("scX").value;
+    var s = scaleScore(k, B, T, X);
+    $("scOut").innerHTML = '<span class="stat"><b>' + (Math.round(s * 1000) / 10).toString().replace(".", ",") + "%</b>oceny testu</span>" +
+      '<span class="mini">' + (k === "k3" ? "0,2 + 0,8 × " : "") + "max(0, min(1, (B − X) / (B − T)))" + (B === T ? " · B = T: pełne punkty tylko za X ≤ T" : "") + "</span>";
+  }
+  ["scKind", "scB", "scT", "scX"].forEach(function (id) { $(id).oninput = upd; $(id).onchange = upd; });
+  upd();
+})();
+
+/* ------------------------------------------------------------------ 7. drabina (L5_02) */
+(function ladder() {
+  var svg = $("ladderSvg"), NS = "http://www.w3.org/2000/svg";
+  var open = [92, 90, 86, 84, 82, 78, 76, 74, 72, 70, 68, 66, 64, 62, 60, 58, 56, 54, 52, 50, 48, 46, 44, 42, 40, 36, 34, 32, 30, 28, 26, 22, 20];
+  var W = 900, H = 260, x0 = 60, y0 = 20, y1 = 220, maxB = 100;
+  function y(b) { return y1 - (b / maxB) * (y1 - y0); }
+  function add(tag, a, text) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (text != null) n.textContent = text; svg.appendChild(n); return n; }
+  [0, 20, 40, 60, 80, 100].forEach(function (b) {
+    add("line", { x1: x0, x2: W - 10, y1: y(b), y2: y(b), stroke: "#E3E8E4" });
+    add("text", { x: x0 - 8, y: y(b) + 4, "text-anchor": "end", "font-size": 11, fill: "#5B6660" }, b);
+  });
+  add("text", { x: 12, y: 14, "font-size": 11, fill: "#5B6660" }, "przerwy");
+  add("line", { x1: x0, x2: W - 10, y1: y(14), y2: y(14), stroke: "#C8243A", "stroke-dasharray": "5 4" });
+  add("text", { x: x0 + 6, y: y(14) + 14, "font-size": 11, fill: "#C8243A" }, "dolna granica N−2 = 14");
+  var step = 12, pts = open.map(function (b, i) { return [x0 + 20 + i * step, y(b)]; });
+  add("polyline", { points: pts.map(function (p) { return p.join(","); }).join(" "), fill: "none", stroke: "#34569A", "stroke-width": 2 });
+  pts.forEach(function (p) { add("circle", { cx: p[0], cy: p[1], r: 3, fill: "#34569A" }); });
+  add("text", { x: pts[3][0] + 14, y: y(88), "font-size": 12, fill: "#34569A", "font-weight": 700 }, "zwykła optymalizacja: 92 → 20, ale bez dowodu, że to koniec");
+  var xl = pts[pts.length - 1][0] + 70;
+  add("line", { x1: xl - 30, x2: xl - 30, y1: y0, y2: y1, stroke: "#0E3B2E", "stroke-dasharray": "2 3" });
+  add("text", { x: xl, y: y0 + 4, "font-size": 12, fill: "#0E3B2E", "font-weight": 700 }, "drabina przerw");
+  add("text", { x: xl, y: y(14) - 6, "font-size": 18, fill: "#C8243A", "font-weight": 700 }, "✗");
+  add("text", { x: xl + 18, y: y(14) - 6, "font-size": 12, fill: "#C8243A" }, "dokładnie 14? udowodnione: nie (0,0 s)");
+  add("text", { x: xl, y: y(16) - 22, "font-size": 18, fill: "#2F7D4F", "font-weight": 700 }, "✓");
+  add("text", { x: xl + 18, y: y(16) - 22, "font-size": 12, fill: "#2F7D4F" }, "dokładnie 16? jest (7,1 s) → minimum = 16 = cel jury");
+  add("text", { x: x0, y: 250, "font-size": 11, fill: "#5B6660" }, "kolejne lepsze terminarze (oś pozioma: kolejność, nie czas)");
+})();
+
+/* ------------------------------------------------------------------ 8. wyniki */
+(function results() {
+  var R = [
+    ["base_01", "K5", 18, 6, 6, "k5"], ["base_02", "K5", 22, 8, 8, "k5"], ["K5_01", "K5", 20, 6, 6, "k5"], ["K5_02", "K5", 18, 6, 6, "k5"],
+    ["L5_01", "L5", 84, 14, 14, "k5"], ["L5_02", "L5", 92, 16, 16, "k5"],
+    ["K3_01", "K3 (16 drużyn)", 100, 26, 18, "k3"], ["K3_02", "K3 (24 drużyny, 2 rundy)", 414, 166, 70, "k3"],
+    ["K23_01", "K23 (16 drużyn), zmiany", 59, 21, 21, "k3"], ["K23_02", "K23 (25 drużyn), zmiany", 211, 13, 10, "k3"]
+  ];
+  var h = '<tr><th>Test</th><th>Warunek</th><th class="num">Odniesienie B</th><th class="num">Cel jury T</th><th class="num">Nasz wynik</th><th class="num">Ocena</th></tr>';
+  R.forEach(function (r) {
+    var s = scaleScore(r[5], r[2], r[3], r[4]);
+    h += "<tr><td><code>" + r[0] + "</code></td><td>" + r[1] + '</td><td class="num">' + r[2] + '</td><td class="num">' + r[3] + '</td><td class="num"><b>' + r[4] + "</b>" + (r[4] < r[3] ? ' <span class="pill ok">lepiej niż cel</span>' : "") + '</td><td class="num">' + Math.round(s * 100) + "%</td></tr>";
+  });
+  $("resTable").innerHTML = h;
+})();
+
+/* ------------------------------------------------------------------ 9. fiszki */
+var QA = [
+  ["Zadanie", "Jak w jednym zdaniu opiszesz zadanie?", "Program, który z pliku JSON układa terminarz ligi zgodny z wyborami telewizji, parami bezpieczeństwa i zasadami ligi albo dowodzi, że takiego terminarza nie ma, i wskazuje kolidujące warunki."],
+  ["Zadanie", "Co to jest flaga i dlaczego jest najważniejsza?", "Zaliczenie zadania bazowego (8 drużyn, 1 runda, H1–H6). Na koniec jury puszcza 5 prywatnych testów bazowych: 5/5 daje 100% punktów z katalogu, 4/5 z oboma testami bez rozwiązania 50%, mniej 0. Mnoży to wszystko, także ocenę K31–K33."],
+  ["Zadanie", "Ile jest punktów do zdobycia i skąd się biorą?", "250: 195 z testów automatycznych (K1, K5–K8, K13–K20 = 110; L1, L2, L4, L5 = 45; etap 2: K3, K4, K23 = 40) i 55 od jury (K31 aplikacja 20, K32 kod 20, K33 testy 15). PDF z otwarcia (385 pkt) jest nieaktualny."],
+  ["Zadanie", "Ile jest możliwych terminarzy dla 8 drużyn?", "Ok. 8,4 biliarda (8 442 187 717 017 600) = 6240 podziałów meczów na kolejki × 7! kolejności × 2^28 wyborów gospodarzy. Dlatego brute force odpada. Liczy to tools/count_schedules.py."],
+  ["Zadanie", "Jakie są limity czasu i zasoby?", "10 s dla 8 drużyn, 60 s dla ligi 16, 20 s dla K3, K4 i K23. Limit obejmuje start programu. Docker: 2 rdzenie, 1 GB RAM, 128 procesów, bez sieci, UID 10000, system plików tylko do odczytu (zapis w /tmp i katalogu wyniku)."],
+  ["Dane", "Czym różni się round od leg?", "round to kolejka (jeden termin gier), leg to runda (jesień albo wiosna). legs: 2 znaczy, że każda para gra dwa razy."],
+  ["Dane", "Jakie statusy może zwrócić program?", "FEASIBLE (terminarz), INFEASIBLE_PROVEN (udowodniony brak, opcjonalnie conflict), UNKNOWN (nie wiadomo, 0 pkt), INVALID_INPUT (błędne dane, np. nieparzysta liczba drużyn bez allow_byes, z polem reason)."],
+  ["Dane", "Dlaczego zapis wyniku jest atomowy?", "Po limicie czasu program jest zabijany, a liczy się plik, który już istnieje. Piszemy do pliku tymczasowego w katalogu wyniku i robimy os.replace, więc plik jest zawsze kompletny. Prawa ustawiamy na 0644, bo mkstemp daje 0600 i jury nie mogłoby go przeczytać spoza kontenera."],
+  ["Dane", "Co robi API jury i czym różni się od oceny końcowej?", "GET /task daje test i token, POST /result odsyła wynik, od razu jest werdykt. Każde pobranie ma inne nazwy drużyn, identyfikatory i kolejność list (numery kolejek bez zmian). To podgląd: punkty liczy się na testach ukrytych na zamrożonym kodzie."],
+  ["Dane", "Czy pole penalties wpływa na ocenę?", "Nie bezpośrednio. Jury liczy przerwy i zmiany własnym walidatorem i przy różnicy liczy się walidator. My podajemy breaks (i changes w K23) dla czytelności, liczone tak jak walidator (model.py::count_breaks)."],
+  ["Reguły", "Wymień H1–H6.", "H1 parzysta liczba drużyn (chyba że allow_byes), H2 każdy gra raz w kolejce, H3 każda para dokładnie raz (2 rundy: raz u każdej), H4 wybory TV w swojej kolejce (i u wskazanego gospodarza), H5 para bezpieczeństwa nie jest gospodarzem w tej samej kolejce, H6 seria najwyżej 3."],
+  ["Reguły", "Czym jest przerwa, a czym seria i pauza?", "Seria to kolejne mecze w tym samym miejscu. Przerwa to dwa kolejne mecze u siebie albo dwa na wyjeździe (seria 3 = 2 przerwy). Pauza to kolejka bez meczu (tylko z allow_byes): przerywa serię i nie jest przerwą."],
+  ["Reguły", "Czy para bezpieczeństwa może zagrać ze sobą? A obie na wyjeździe?", "Mogą grać ze sobą (wtedy gospodarzem jest jedna). W 1 rundzie mogą też obie grać na wyjeździe. W 2 rundach nie, bo lustro zrobiłoby z tego obie u siebie."],
+  ["Reguły", "Czym różni się warunek twardy od miękkiego w naszym modelu?", "Twardy to ograniczenie, którego solver nie może złamać. Miękki ma zmienną 'relaxed': można go złamać, ale kara przebija wszystko niżej w celu, więc solver łamie go tylko wtedy, gdy musi. Dzięki temu miękki warunek nigdy nie robi z testu fałszywej sprzeczności."],
+  ["Lustro", "Co to jest lustro i jak je modelujemy?", "Wiosna powtarza jesień w tej samej kolejności z zamienionymi gospodarzami (kolejka r+L = kolejka r odwrócona). W modelu są zmienne tylko dla jesieni, a wiosna jest wyliczana funkcjami hosts/home/away, więc lustra nie da się złamać, a model jest o połowę mniejszy."],
+  ["Lustro", "Dlaczego grupa 3 drużyn z limitem 1 gospodarza nie ma rozwiązania w 2 rundach?", "Jeśli jesienią u siebie gra 1 z 3, to w lustrzanej kolejce wiosną grają u siebie 2 z 3. Limit musi wynosić co najmniej połowę grupy zaokrągloną w górę (test K17_02)."],
+  ["Lustro", "Dlaczego drużyna może być tylko w jednej parze bezpieczeństwa (2 rundy)?", "W 2 rundach z pary zawsze dokładnie jedna jest u siebie. Pary Legia–Polonia i Polonia–Wisła wymuszają, że Legia i Wisła są zawsze w tym samym miejscu, a przecież muszą zagrać ze sobą (jedna u siebie, druga nie). Sprzeczność."],
+  ["Lustro", "Ile jest minimum przerw?", "1 runda: co najmniej N−2 (8 drużyn: 6, 16 drużyn: 14), bo bez przerw mogą grać najwyżej 2 drużyny (DWDW… i WDWD…), a dwie drużyny nie mogą mieć identycznego układu (muszą zagrać ze sobą). 2 rundy z lustrem: co najmniej 3N−6 (8 drużyn: 18)."],
+  ["Sprzeczność", "Kiedy zgłaszamy INFEASIBLE_PROVEN?", "Tylko wtedy, gdy CP-SAT zwrócił INFEASIBLE, czyli pełny dowód dla modelu samych warunków twardych. Gdy nie zdążymy albo poleci wyjątek, oddajemy UNKNOWN (0 pkt), bo fałszywa sprzeczność to −1."],
+  ["Sprzeczność", "Czym różni się K19 od K20?", "K19: wskazany zbiór naprawdę jest sprzeczny i mniejszy niż wszystkie warunki testu. K20: zbiór jest nieredukowalny, czyli po usunięciu dowolnego warunku terminarz istnieje. Nie musi być najmniejszy możliwy."],
+  ["Sprzeczność", "Jak znajdujecie nieredukowalny konflikt?", "Filtr usuwania (solver.py::_minimal_conflict): po kolei próbujemy wyrzucić każdy warunek. Jeśli reszta nadal jest udowodnioną sprzecznością, warunek wypada na stałe. Jeśli bez niego jest terminarz, zostaje. Na końcu każdy pozostały jest niezbędny. Przy braku czasu warunek zostaje: konflikt nadal poprawny, może nie minimalny. W ligach większych niż 8 drużyn najpierw solver wskazuje rdzeń sprzeczności (solver.py::_conflict_core, warunki jako założenia), sprawdzamy go zwykłym modelem i dopiero rdzeń skracamy filtrem: 97 warunków → 12 w 0,4 s."],
+  ["Sprzeczność", "Co jeśli test ma dwa niezależne konflikty?", "Każdy z nich jest dobrą odpowiedzią (test K20_02: łamigłówka w 6. kolejce oraz para bezpieczeństwa u siebie w 3.). Filtr usuwania znajduje jeden z nich: u nas TV2, TV3, B1."],
+  ["Sprzeczność", "Co liczy się jako 'warunek' w konflikcie?", "Pozycje danych z identyfikatorem, które są twarde: wybory TV, pary i grupy bezpieczeństwa, K13–K17. Kody reguł typu H6 można dopisać, ale walidator ich nie liczy. Powtórzone identyfikatory liczą się raz."],
+  ["Sprzeczność", "Co to jest K21 i czy to macie?", "Propozycja naprawy: najmniej wyborów TV i par bezpieczeństwa do usunięcia, żeby terminarz istniał, wraz z tym terminarzem. Nie ma testów, ale mamy: solver.py::_repair, model z celem REPAIR (każdy warunek ma zmienną 'usunięty', minimalizujemy ich sumę)."],
+  ["Punkty", "Jak liczy się ocena w K5 i L5?", "Liniowo między odniesieniem B (pierwszy terminarz prostego programu jury) a celem T (najlepszy wynik jury): wynik ≤ T daje 100%, ≥ B daje 0. Przykład z karty: B=24, T=18, X=20 → 4/6."],
+  ["Punkty", "Jak liczy się ocena w K3 i K23?", "0,2 + 0,8 × max(0, min(1, (B − X)/(B − T))). Sam poprawny terminarz daje 20%. Przykład: B=60, T=20, X=30 → 0,8."],
+  ["Punkty", "Co się dzieje przy złamanym warunku twardym?", "0 pkt z tego testu za wszystkie warunki oceniane w nim."],
+  ["Punkty", "Dlaczego w L1_01 oddajecie 108 przerw, skoro cel jury to 14?", "Bo L1 ocenia tylko poprawność, nie przerwy. objective_for (search.py) wybiera cel z pola scored: gdy nic nie zależy od jakości, pierwszy poprawny terminarz jest odpowiedzią końcową. Przerwy optymalizujemy, gdy test ma K3, K5, L5 albo L6."],
+  ["Punkty", "Co z warunkami bez testów (K9–K12, K21, K22, K24–K30, L3, L6)?", "Nie dają punktów na tym hackathonie, ale je zaimplementowaliśmy. Włącza je pole scored albo opcja --rules. Pokazują, że architektura pozwala łatwo dodawać reguły (K32), a PZPN dostaje szerszy produkt."],
+  ["Rozwiązanie", "Dlaczego CP-SAT, a nie heurystyka?", "Heurystyka nie umie udowodnić braku rozwiązania, a testy bez rozwiązania są w każdej grupie, także bazowej (od której zależy wszystko). CP-SAT daje rozwiązanie albo dowód, optymalizuje, przyjmuje podpowiedzi, liczy na wielu wątkach i jest open source (Apache 2.0)."],
+  ["Rozwiązanie", "Jakie są zmienne decyzyjne modelu?", "x[i,j,r] = 1, gdy drużyna i podejmuje j w kolejce r, tylko dla jesieni (16 drużyn: 3600 zmiennych). Do tego h[t,r] (u siebie), przy pauzach bye[t,r], przy przerwach b[t,r]. Wiosna jest lustrem, bez nowych zmiennych."],
+  ["Rozwiązanie", "Jak zapisujecie H6 w modelu?", "W każdym oknie k+1 kolejnych kolejek suma 'u siebie' ≤ k i suma 'na wyjeździe' ≤ k (k = 3 albo max_streak z K18). Okna idą przez cały sezon, więc styk rund jest liczony automatycznie (model.py::_add_streaks)."],
+  ["Rozwiązanie", "Co to jest drabina przerw?", "Zamiast 'minimalizuj przerwy' pytamy: czy jest terminarz z dokładnie N−2 przerwami? N? N+2? Ustalona liczba pozwala dopisać mocne cięcia (limit przerw na drużynę i na kolejkę). Pierwszy znaleziony szczebel to udowodnione minimum, o ile wszystkie niższe dały INFEASIBLE. Gdy szczebel nie zdąży w swoim czasie, drabina staje i dalej szuka zwykła optymalizacja (bez dowodu minimum). W L5_02 w wersji bazowej: 14 udowodnione niemożliwe w 0,0 s, 16 znalezione w 7,1 s. Wersja końcowa trafia cel jury (14 albo 16) zawsze, a przy celu 16 kończy w 3–4 s zamiast 10–25 s. Drabina służy dziś do L5; samodzielny test K3 idzie kaskadą w modelu par."],
+  ["Rozwiązanie", "Jak minimalizujecie przerwy w K3 w wersji końcowej?", "Kaskadą w modelu par (search.py::k3_cascade, pairs.py::PairScheduleModel). Po zapisaniu pierwszego terminarza budujemy model z jedną zmienną na parę i kolejkę i dopisujemy limit: najwyżej 2 przerwy na drużynę. Gdy to się wyczerpie, limit rośnie do 3, potem do 4, a resztę czasu dostaje zwykła optymalizacja. Dolną granicę liczy venues.py::analyse. K3_02 (24 drużyny, 2 rundy): 68–70 przerw zamiast 96–150, dolna granica 66, cel jury 166. Uczciwie: wcześniejsze próby K3 (m.in. własny LNS po kolejkach) nic nie dały i to pozostaje prawdą dla tamtych eksperymentów; zadziałała dopiero ta kaskada."],
+  ["Rozwiązanie", "Kiedy drabina działa, a kiedy nie?", "1 runda, parzysta liczba drużyn ≥ 12, test ocenia przerwy i nie ma warunków miękkich ani życzeń. Przy 60 s szczebel może zająć 60% pozostałego czasu, przy krótkim limicie to 1-sekundowe próby. Test oceniający wyłącznie K3 (od 12 drużyn) nie używa drabiny, tylko kaskady k3_cascade. Gdy szczebel się nie rozstrzygnie, resztę czasu dostaje zwykła optymalizacja z dolnym ograniczeniem z drabiny."],
+  ["Rozwiązanie", "Jak łączycie kilka celów naraz?", "Cel leksykograficzny z wagami: każdy poziom ma wagę większą niż maksymalna suma wszystkich niższych. Kolejność: warunki miękkie → przerwy → K9 → życzenia klubów → kilometry X1 (model.py::_add_quality_objective)."],
+  ["Rozwiązanie", "Jak działa zmiana w sezonie (K23)?", "Kolejki 1–6 są przypięte. Cel: najmniej meczów z inną kolejką albo gospodarzem. Naprawa przez wybór kolejek (search.py::round_repair): najpierw wolno ruszać tylko kolejki, w których stary terminarz łamie nowe warunki (inseason.py::touched_rounds); potem pełny model z limitem liczby zmienianych kolejek sam wybiera, które otworzyć, a mały model z zamrożoną resztą domyka każdą poprawę. Na końcu pełna optymalizacja z najlepszym wynikiem jako podpowiedzią. W ligach z pauzami od 21 drużyn naprawa używa modelu par (repair_pairs.py::RepairPairModel: jedna zmienna na parę i dozwolony termin). Minimum trafione w 60 z 63 przypadków z niezależnie udowodnionym minimum (wersja bazowa 57). Testy jury: 21, 10, 16, 10, 9, 13 zmian."],
+  ["Rozwiązanie", "Dlaczego w Dockerfile są wyłączone dwa przełączniki K23?", "TERMINARZ_K23_OPPONENTS=0 i TERMINARZ_K23_BYE=0. Pomiar na 41 przypadkach z udowodnionym minimum (po 2 razy) pokazał, że K23_OPPONENTS pogarsza wynik: suma zmian 1059 wobec 1024 po wyłączeniu, w ligach 20 drużyn 4/6 trafionych minimów wobec 6/6. Poza Dockerem CLI potrzebuje tych samych zmiennych środowiskowych; app/server.py ustawia je sam."],
+  ["Rozwiązanie", "Jak pilnujecie limitu czasu?", "Zegar rusza w cli.py przed importem OR-Tools. Budżet 8 / 16,5 / 54 s przy limitach 10 / 20 / 60 s. Pierwszy poprawny wynik jest w pliku zwykle po 1–2 s, a każdy lepszy go zastępuje (anytime), więc zabicie programu zostawia najlepszą dotychczasową odpowiedź."],
+  ["Rozwiązanie", "Co się stanie, jeśli coś się wysypie w trakcie?", "Każda strategia poprawiania jest owinięta w _guarded: błąd jest logowany, a kolejne strategie dostają swój czas. Gorszy status nie nadpisuje lepszego (cli.py, _RANK). Nieoczekiwany wyjątek w całym programie daje UNKNOWN, nigdy zgadywanie."],
+  ["Rozwiązanie", "Jak dodać nową regułę?", "Twarda z id: pole w ID_FIELDS i sprawdzenie w instance.py, gałąź w ScheduleModel._add_condition (sama trafia do raportu konfliktu), funkcja w HARD_RULES w check.py. Miękka: kod w SOFT_CODES i funkcja w SOFT_RULES (model.py i check.py). Nowy cel: wpis na liście tiers. Wzorzec: travel.py + tests/test_travel.py."],
+  ["Rozwiązanie", "Co to jest X1?", "Nasza reguła spoza katalogu: wyjazdy w kolejkach w środku tygodnia. Dane: położenie klubów i lista takich kolejek. Solver minimalizuje kilometry wyjazdów (po przerwach i życzeniach), a max_midweek_km to warunek twardy. Plik travel.py, przykład examples/liga18_podroze.json."],
+  ["Rozwiązanie", "Jak program poznaje rodzaj testu?", "Z danych: pole scored (np. K5, K23) i mode (in_season). Na tej podstawie wybiera budżet czasu (default_time_limit) i cel (objective_for). Nie ma osobnych trybów uruchomienia."],
+  ["Rozwiązanie", "Do czego służy check.py, skoro jest walidator jury?", "To nasz niezależny sprawdzacz terminarza bez OR-Tools, z czytelnymi komunikatami (diagnostyka K32). Testy pilnują, że zgadza się z walidatorem jury na terminarzach wzorcowych i ich losowych zepsuciach."],
+  ["Testy", "Jak uruchomić testy?", "uv run pytest (430 testów) i uv run pytest -m perf (13 testów wydajności, 2 wątki jak u jury). Testy aplikacji są w tests/test_app.py. Losowe testy mają ziarno 20261212."],
+  ["Testy", "Jakie macie kategorie testów (K33)?", "Reguły (test_check, test_catalogue, test_officials, test_travel), integracyjne (test_public: solver + walidator jury, CLI w test_robustness), brzegowe i sprzeczne (test_robustness, konflikty w test_properties), generatywne/własności (test_properties, test_fuzz), wydajność (test_performance -m perf)."],
+  ["Testy", "Co to jest test własności z 4 drużynami?", "Liga 4 drużyn ma tylko 384 terminarze jednej rundy, więc dla 80 losowych zestawów warunków sprawdzamy wszystkie. Solver musi odpowiedzieć FEASIBLE dokładnie wtedy, gdy któryś terminarz spełnia warunki, a konflikt musi być sprzeczny i nieredukowalny."],
+  ["Testy", "Jak działa generator testów?", "tools/fuzz.py tworzy ligi w kształcie testów jury. Test 'podłożony' powstaje z losowego poprawnego terminarza, więc rozwiązanie istnieje. Odpowiedź sprawdza walidator jury, niezależny model kontrolny tools/oracle.py (napisany tylko z karty), 'bliźniak' z przemianowanymi drużynami i zatrzymanie po limicie czasu."],
+  ["Testy", "Podaj przykład błędu wykrytego przez testy.", "Np. pole 'promoted': [{}] kończyło poprawny test UNKNOWN; plik wyniku miał prawa 0600; wyjątek w strategii zostawiał terminarz z ok. 100 przerwami; plik z BOM dawał UNKNOWN; L5 bez drabiny nie dochodził do 14 przerw w 60 s. Każdy ma dziś swój test (README, tabela błędów)."],
+  ["Testy", "Co sprawdza run_public.py --pin?", "Że każdy terminarz wzorcowy jury jest dopuszczalny w naszym modelu warunków twardych. Gdyby nie był, model byłby za ostry i groziłby fałszywą sprzecznością. Dodatkowo nasz konflikt musi być jednym z minimalnych konfliktów jury."],
+  ["Testy", "Jak sprawdzacie warunki jury u siebie?", "tools/bench_docker.py: każdy test jawny i zapisany z API w kontenerze z limitami jury (2 rdzenie, 1 GB, bez sieci, UID 10000, read-only), z zabiciem po limicie. Podaje werdykt, czas do pierwszego pliku, czas całkowity, szczyt pamięci i szacunek punktów."],
+  ["Ryzyka", "Jakie macie słabe strony?", "K3 przy 14 drużynach w jednej rundzie: wersja bazowa (drabina) trafia minimum częściej niż końcowa (27/33 wobec 19/33). Bardzo duże konflikty (80 i więcej warunków) nie zawsze są skrócone do końca w 20 s; konflikt jest prawdziwy, może nie być nieredukowalny, a testy K19/K20 jury mają 8 drużyn. L5_p02 przy 1 rdzeniu i dużym obciążeniu maszyny zachowuje się dwumodalnie. K23: minimum trafione w 60 z 63 przypadków. Aplikacja K31 (katalog app/) pokrywa cztery elementy oceny i ma testy serwera (tests/test_app.py), ale jest mniej przetestowana niż solver."],
+  ["Ryzyka", "Co zmieniło się w ostatniej nocy i skąd wiemy, że to bezpieczne?", "Do solvera bazowego doszły strategie optymalizacji (12/13.12): kaskada K3 w modelu par (pairs.py, patterns.py), model par do napraw K23 w dużych ligach z pauzami (repair_pairs.py), szybsze L5 i moduły pomocnicze slots.py, venues.py, v5.py, v6.py. Opis: docs/optymalizacje.md i docs/v3.md–v6.md. Sprawdzenie na końcowym obrazie: generator tools/fuzz.py z niezależnym modelem kontrolnym tools/oracle.py na 540 zapisanych dużych przypadkach i 1500 małych ligach oraz na świeżych danych (7500 małych lig, 890 dużych przypadków). Wynik: jedna uwaga (liga 17 drużyn ze 114 warunkami, konflikt nieskrócony do końca w 20 s, tak samo w wersji bazowej) i 0 niewyjaśnionych odpowiedzi INFEASIBLE. Dolna granica K3 porównana z udowodnionymi minimami na 152 ligach: nigdy za wysoka. Porównanie na 80 ligach nieużytych do strojenia: 3220 przerw zamiast 4110 (−22%), lepiej w 58, gorzej w 2. Pomiar 130 testów w limitach jury: 195,00/195 przy 2 rdzeniach i przy 1 rdzeniu (po 3 powtórzenia, 780 przebiegów, 0 niepełnych, 0 zabitych). API jury: 85/85 PASS. MacBook Air M1: 45/45 testów jawnych."],
+  ["Ryzyka", "Jaka jest licencja?", "Apache 2.0 (pliki LICENSE i NOTICE). Katalog pakiet/ to materiał organizatora i nie jest nią objęty (pakiet/UWAGA.md). OR-Tools też jest na Apache 2.0."],
+  ["Ryzyka", "Co by było, gdyby jury miało wolniejszy komputer?", "Pierwszy poprawny wynik powstaje w ułamku limitu, a budżet ma zapas (8 z 10 s, 16,5 z 20, 54 z 60). Wolniejsza maszyna obniży co najwyżej jakość w testach optymalizacyjnych, nie zamieni poprawnej odpowiedzi w brak wyniku."],
+  ["Ryzyka", "Dlaczego nie obiecujecie optymalności zawsze?", "Bo przy 20–24 drużynach w 20 s solver nie zawsze udowodni minimum. Tam, gdzie się da, mamy dowód (drabina przerw, dolne granice N−2 i 3N−6), a gdzie nie, oddajemy najlepszy znaleziony wynik. Na jawnych K3 jesteśmy lepsi niż cel jury (18 wobec 26, 68–70 wobec 166, przy dolnej granicy 66)."]
+];
+(function cards() {
+  var KEY = "pigulka-known-v1", known = {};
+  try { known = JSON.parse(store.getItem(KEY) || "{}"); } catch (e) { known = {}; }
+  var topic = "Wszystkie", hideKnown = false, order = QA.map(function (_, i) { return i; });
+  var topics = ["Wszystkie"].concat(QA.map(function (q) { return q[0]; }).filter(function (t, i, a) { return a.indexOf(t) === i; }));
+  var f = $("filters");
+  topics.forEach(function (t) {
+    var b = el("button", { "class": "btn" + (t === topic ? " on" : "") }, t);
+    b.onclick = function () { topic = t; [].forEach.call(f.children, function (c) { c.classList.toggle("on", c === b); }); render(); };
+    f.appendChild(b);
+  });
+  function save() { try { store.setItem(KEY, JSON.stringify(known)); } catch (e) {} }
+  function render() {
+    var box = $("cards"); box.innerHTML = "";
+    var shown = 0;
+    order.forEach(function (i) {
+      var q = QA[i];
+      if (topic !== "Wszystkie" && q[0] !== topic) return;
+      if (hideKnown && known[i]) return;
+      shown++;
+      var c = el("div", { "class": "card" + (known[i] ? " known" : "") });
+      c.innerHTML = '<div class="t">' + q[0] + '</div><div class="q">' + q[1] + '</div><div class="a">' + q[2] + "</div>";
+      var acts = el("div", { "class": "acts" });
+      var show = el("button", { "class": "btn" }, "Pokaż odpowiedź");
+      show.onclick = function () { c.classList.toggle("open"); show.textContent = c.classList.contains("open") ? "Ukryj odpowiedź" : "Pokaż odpowiedź"; };
+      var kn = el("button", { "class": "btn" }, known[i] ? "Jeszcze nie umiem" : "Umiem");
+      kn.onclick = function () { if (known[i]) delete known[i]; else known[i] = 1; save(); render(); };
+      acts.appendChild(show); acts.appendChild(kn); c.appendChild(acts); box.appendChild(c);
+    });
+    var n = Object.keys(known).length;
+    $("fcCount").textContent = "Umiesz " + n + " z " + QA.length + " · widać " + shown;
+    $("navProgress").textContent = "Fiszki: umiesz " + n + " z " + QA.length;
+  }
+  $("fcShuffle").onclick = function () { for (var i = order.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = order[i]; order[i] = order[j]; order[j] = t; } render(); };
+  $("fcOpenAll").onclick = function () { [].forEach.call(document.querySelectorAll("#cards .card"), function (c) { c.classList.add("open"); c.querySelector(".btn").textContent = "Ukryj odpowiedź"; }); };
+  $("fcHideKnown").onclick = function () { hideKnown = !hideKnown; this.textContent = hideKnown ? "Pokaż wszystkie" : "Ukryj te, które umiem"; render(); };
+  $("fcResetKnown").onclick = function () { known = {}; save(); render(); };
+  render();
+})();
+
+/* ------------------------------------------------------------------ nawigacja */
+(function nav() {
+  var links = [].slice.call(document.querySelectorAll("nav.toc a"));
+  if (!("IntersectionObserver" in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (e.isIntersecting) links.forEach(function (a) { a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id); });
+    });
+  }, { rootMargin: "-40% 0px -55% 0px" });
+  document.querySelectorAll("section.ch").forEach(function (s) { io.observe(s); });
+})();
+document.body.dataset.ready = "1";
+
+</script>
+</body>
+</html>

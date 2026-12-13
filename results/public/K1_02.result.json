@@ -1,0 +1,9 @@
+{
+ "status": "INFEASIBLE_PROVEN",
+ "conflict": [
+  "TV1",
+  "TV2",
+  "TV3",
+  "TV4"
+ ]
+}

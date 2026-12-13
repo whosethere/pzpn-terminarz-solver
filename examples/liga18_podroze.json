@@ -1,0 +1,215 @@
+{
+ "schema_version": "1.0",
+ "description": "Przykladowa liga 18 druzyn w dwoch rundach (34 kolejki) do pokazu reguly X1: wyjazdy w srodku tygodnia. Nazwy i polozenie klubow sluza ilustracji; to nie jest sklad konkretnego sezonu.",
+ "teams": [
+  "Legia Warszawa",
+  "Lech Poznan",
+  "Rakow Czestochowa",
+  "Jagiellonia Bialystok",
+  "Pogon Szczecin",
+  "Gornik Zabrze",
+  "Cracovia",
+  "Widzew Lodz",
+  "LKS Lodz",
+  "Motor Lublin",
+  "GKS Katowice",
+  "Piast Gliwice",
+  "Korona Kielce",
+  "Zaglebie Lubin",
+  "Radomiak Radom",
+  "Lechia Gdansk",
+  "Arka Gdynia",
+  "Wisla Plock"
+ ],
+ "legs": 2,
+ "tv_picks": [
+  {
+   "id": "TV1",
+   "round": 1,
+   "teams": [
+    "Legia Warszawa",
+    "Lech Poznan"
+   ],
+   "home": "Legia Warszawa"
+  },
+  {
+   "id": "TV2",
+   "round": 3,
+   "teams": [
+    "Widzew Lodz",
+    "LKS Lodz"
+   ]
+  },
+  {
+   "id": "TV3",
+   "round": 6,
+   "teams": [
+    "Gornik Zabrze",
+    "Piast Gliwice"
+   ]
+  },
+  {
+   "id": "TV4",
+   "round": 9,
+   "teams": [
+    "Lechia Gdansk",
+    "Arka Gdynia"
+   ],
+   "home": "Arka Gdynia"
+  },
+  {
+   "id": "TV5",
+   "round": 13,
+   "teams": [
+    "Cracovia",
+    "Korona Kielce"
+   ]
+  },
+  {
+   "id": "TV6",
+   "round": 17,
+   "teams": [
+    "Jagiellonia Bialystok",
+    "Pogon Szczecin"
+   ]
+  },
+  {
+   "id": "TV7",
+   "round": 23,
+   "teams": [
+    "Rakow Czestochowa",
+    "GKS Katowice"
+   ]
+  },
+  {
+   "id": "TV8",
+   "round": 30,
+   "teams": [
+    "Motor Lublin",
+    "Radomiak Radom"
+   ]
+  }
+ ],
+ "security_pairs": [
+  {
+   "id": "B1",
+   "teams": [
+    "Widzew Lodz",
+    "LKS Lodz"
+   ]
+  },
+  {
+   "id": "B2",
+   "teams": [
+    "Lechia Gdansk",
+    "Arka Gdynia"
+   ]
+  }
+ ],
+ "security_groups": [
+  {
+   "id": "G1",
+   "teams": [
+    "Gornik Zabrze",
+    "Piast Gliwice",
+    "GKS Katowice"
+   ],
+   "max_home": 2
+  }
+ ],
+ "home_forbidden": [
+  {
+   "id": "Z1",
+   "team": "Pogon Szczecin",
+   "rounds": [
+    1,
+    2
+   ]
+  }
+ ],
+ "scored": [
+  "K5"
+ ],
+ "travel": {
+  "locations": {
+   "Legia Warszawa": [
+    52.2206,
+    21.0409
+   ],
+   "Lech Poznan": [
+    52.3975,
+    16.858
+   ],
+   "Rakow Czestochowa": [
+    50.7773,
+    19.101
+   ],
+   "Jagiellonia Bialystok": [
+    53.1056,
+    23.1489
+   ],
+   "Pogon Szczecin": [
+    53.4364,
+    14.5186
+   ],
+   "Gornik Zabrze": [
+    50.2964,
+    18.7689
+   ],
+   "Cracovia": [
+    50.058,
+    19.92
+   ],
+   "Widzew Lodz": [
+    51.765,
+    19.5117
+   ],
+   "LKS Lodz": [
+    51.757,
+    19.423
+   ],
+   "Motor Lublin": [
+    51.2325,
+    22.5586
+   ],
+   "GKS Katowice": [
+    50.242,
+    18.98
+   ],
+   "Piast Gliwice": [
+    50.3064,
+    18.6958
+   ],
+   "Korona Kielce": [
+    50.8612,
+    20.624
+   ],
+   "Zaglebie Lubin": [
+    51.4142,
+    16.2
+   ],
+   "Radomiak Radom": [
+    51.4133,
+    21.1589
+   ],
+   "Lechia Gdansk": [
+    54.39,
+    18.64
+   ],
+   "Arka Gdynia": [
+    54.493,
+    18.531
+   ],
+   "Wisla Plock": [
+    52.562,
+    19.685
+   ]
+  },
+  "midweek_rounds": [
+   4,
+   11,
+   23,
+   30
+  ]
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "status": "FEASIBLE",
+ "matches": [
+  {
+   "round": 1,
+   "home": "Legia",
+   "away": "Rakow"
+  },
+  {
+   "round": 1,
+   "home": "Lech",
+   "away": "Pogon"
+  },
+  {
+   "round": 1,
+   "home": "Jagiellonia",
+   "away": "Wisla"
+  },
+  {
+   "round": 1,
+   "home": "Gornik",
+   "away": "Polonia"
+  },
+  {
+   "round": 2,
+   "home": "Polonia",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 2,
+   "home": "Wisla",
+   "away": "Legia"
+  },
+  {
+   "round": 2,
+   "home": "Pogon",
+   "away": "Rakow"
+  },
+  {
+   "round": 2,
+   "home": "Gornik",
+   "away": "Lech"
+  },
+  {
+   "round": 3,
+   "home": "Legia",
+   "away": "Pogon"
+  },
+  {
+   "round": 3,
+   "home": "Lech",
+   "away": "Polonia"
+  },
+  {
+   "round": 3,
+   "home": "Rakow",
+   "away": "Wisla"
+  },
+  {
+   "round": 3,
+   "home": "Jagiellonia",
+   "away": "Gornik"
+  },
+  {
+   "round": 4,
+   "home": "Polonia",
+   "away": "Legia"
+  },
+  {
+   "round": 4,
+   "home": "Lech",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 4,
+   "home": "Pogon",
+   "away": "Wisla"
+  },
+  {
+   "round": 4,
+   "home": "Gornik",
+   "away": "Rakow"
+  },
+  {
+   "round": 5,
+   "home": "Legia",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 5,
+   "home": "Wisla",
+   "away": "Lech"
+  },
+  {
+   "round": 5,
+   "home": "Rakow",
+   "away": "Polonia"
+  },
+  {
+   "round": 5,
+   "home": "Pogon",
+   "away": "Gornik"
+  },
+  {
+   "round": 6,
+   "home": "Polonia",
+   "away": "Pogon"
+  },
+  {
+   "round": 6,
+   "home": "Lech",
+   "away": "Legia"
+  },
+  {
+   "round": 6,
+   "home": "Jagiellonia",
+   "away": "Rakow"
+  },
+  {
+   "round": 6,
+   "home": "Gornik",
+   "away": "Wisla"
+  },
+  {
+   "round": 7,
+   "home": "Legia",
+   "away": "Gornik"
+  },
+  {
+   "round": 7,
+   "home": "Wisla",
+   "away": "Polonia"
+  },
+  {
+   "round": 7,
+   "home": "Rakow",
+   "away": "Lech"
+  },
+  {
+   "round": 7,
+   "home": "Pogon",
+   "away": "Jagiellonia"
+  }
+ ],
+ "penalties": {
+  "breaks": 6
+ }
+}

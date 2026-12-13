@@ -1,0 +1,8 @@
+{
+ "status": "INFEASIBLE_PROVEN",
+ "conflict": [
+  "B1",
+  "N1",
+  "N2"
+ ]
+}

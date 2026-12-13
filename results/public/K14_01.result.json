@@ -1,0 +1,148 @@
+{
+ "status": "FEASIBLE",
+ "matches": [
+  {
+   "round": 1,
+   "home": "Legia",
+   "away": "Rakow"
+  },
+  {
+   "round": 1,
+   "home": "Wisla",
+   "away": "Polonia"
+  },
+  {
+   "round": 1,
+   "home": "Pogon",
+   "away": "Lech"
+  },
+  {
+   "round": 1,
+   "home": "Gornik",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 2,
+   "home": "Lech",
+   "away": "Polonia"
+  },
+  {
+   "round": 2,
+   "home": "Rakow",
+   "away": "Wisla"
+  },
+  {
+   "round": 2,
+   "home": "Pogon",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 2,
+   "home": "Gornik",
+   "away": "Legia"
+  },
+  {
+   "round": 3,
+   "home": "Polonia",
+   "away": "Gornik"
+  },
+  {
+   "round": 3,
+   "home": "Wisla",
+   "away": "Legia"
+  },
+  {
+   "round": 3,
+   "home": "Lech",
+   "away": "Jagiellonia"
+  },
+  {
+   "round": 3,
+   "home": "Rakow",
+   "away": "Pogon"
+  },
+  {
+   "round": 4,
+   "home": "Wisla",
+   "away": "Lech"
+  },
+  {
+   "round": 4,
+   "home": "Rakow",
+   "away": "Gornik"
+  },
+  {
+   "round": 4,
+   "home": "Jagiellonia",
+   "away": "Polonia"
+  },
+  {
+   "round": 4,
+   "home": "Pogon",
+   "away": "Legia"
+  },
+  {
+   "round": 5,
+   "home": "Legia",
+   "away": "Polonia"
+  },
+  {
+   "round": 5,
+   "home": "Lech",
+   "away": "Rakow"
+  },
+  {
+   "round": 5,
+   "home": "Jagiellonia",
+   "away": "Wisla"
+  },
+  {
+   "round": 5,
+   "home": "Gornik",
+   "away": "Pogon"
+  },
+  {
+   "round": 6,
+   "home": "Wisla",
+   "away": "Pogon"
+  },
+  {
+   "round": 6,
+   "home": "Lech",
+   "away": "Gornik"
+  },
+  {
+   "round": 6,
+   "home": "Rakow",
+   "away": "Polonia"
+  },
+  {
+   "round": 6,
+   "home": "Jagiellonia",
+   "away": "Legia"
+  },
+  {
+   "round": 7,
+   "home": "Polonia",
+   "away": "Pogon"
+  },
+  {
+   "round": 7,
+   "home": "Wisla",
+   "away": "Gornik"
+  },
+  {
+   "round": 7,
+   "home": "Lech",
+   "away": "Legia"
+  },
+  {
+   "round": 7,
+   "home": "Rakow",
+   "away": "Jagiellonia"
+  }
+ ],
+ "penalties": {
+  "breaks": 24
+ }
+}
