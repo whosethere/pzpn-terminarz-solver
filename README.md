@@ -1,7 +1,20 @@
 # Terminarz ligi: solver (Hackathon PZPN 2026, Challenge 1)
 
-Gałąź `kandydat-v6b`: kandydat na wersję końcową (strategie K3/K23/L5 z gałęzi codex/v6-pary,
-dwa przełączniki K23 wyłączone w Dockerfile). Gałąź `main`: wersja bazowa.
+Gałąź `main` to wersja końcowa solvera. Poprzednia wersja bazowa jest na gałęzi `baza`.
+
+| Co | Wersja końcowa względem bazowej |
+| --- | --- |
+| Punkty na 130 testach w limitach jury (2 rdzenie i 1 rdzeń) | 195 / 195 w obu |
+| API jury, 85 testów | 85 / 85 w obu |
+| K3 (przerwy), 80 lig spoza strojenia | 22% mniej przerw; lepsza w 58 ligach, gorsza w 2 |
+| K3_02 przy 1 rdzeniu (cel jury 166) | 70-72 zamiast 148-164 |
+| K23 (zmiany w sezonie), 63 przypadki z udowodnionym minimum | minimum trafione w 60 zamiast 57 |
+| L5 przy celu 16 przerw | 3-4 s zamiast 10-25 s |
+
+Dwa przełączniki strategii K23 są wyłączone w `Dockerfile` (`TERMINARZ_K23_OPPONENTS=0`,
+`TERMINARZ_K23_BYE=0`), bo w pomiarach pogarszały wynik. Program uruchomiony poza Dockerem
+(`python -m terminarz.cli`) potrzebuje tych samych zmiennych środowiskowych, żeby zachowywać się
+tak jak obraz.
 
 Sam solver z obrazem Dockera, bez testów i narzędzi. Repozytorium służy do sprawdzenia, czy
 program buduje się i mieści w limitach czasu na innym sprzęcie (np. Apple Silicon).
