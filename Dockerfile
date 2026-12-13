@@ -13,7 +13,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     TERMINARZ_K23_BYE=0
 # Dwa przełączniki napraw K23 z V5 są wyłączone: w pomiarze na 41 przypadkach z udowodnionym
 # minimum (po 2 razy) K23_OPPONENTS pogarszał wynik (suma zmian 1059 wobec 1024 po wyłączeniu,
-# ligi 20 drużyn 4/6 trafionych minimów wobec 6/6). Wyniki: results/v6b_kandydat/WYNIKI.md.
+# ligi 20 drużyn 4/6 trafionych minimów wobec 6/6). Wyniki: docs/pomiary/v6b_kandydat.md.
 
 WORKDIR /app
 COPY pyproject.toml README.md LICENSE ./

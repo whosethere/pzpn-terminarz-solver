@@ -1,8 +1,12 @@
 # Pomiary
 
 Raporty z pomiarów, na podstawie których wybrano wersję końcową solvera. „baza” to wersja bazowa
-(stan z 12 grudnia wieczorem); V1 ... V6 to kolejne wersje strategii z nocy 12/13 grudnia;
-wersja końcowa to kandydat V6b. Raporty poszczególnych wersji opisują stan z chwili pomiaru.
+(gałąź `baza`, stan z 12 grudnia wieczorem); V1 ... V6 to kolejne wersje strategii z nocy
+12/13 grudnia. Wersja końcowa to kandydat V6b: kod V6 z przełącznikami
+`TERMINARZ_K23_OPPONENTS=0` i `TERMINARZ_K23_BYE=0` ustawionymi w `Dockerfile`. Liczby
+obowiązujące dla wersji końcowej są w `podsumowanie.md`, `v6b_kandydat.md` i w sekcji „Wyniki
+pomiarów” głównego README; raporty v2-v6 opisują wersje pośrednie i ich liczby nie dotyczą
+wersji końcowej.
 
 | Plik | Co mierzy |
 | --- | --- |
@@ -27,7 +31,8 @@ wersja końcowa to kandydat V6b. Raporty poszczególnych wersji opisują stan z 
 - Zbiór strojenia (36 lig K3, 41 przypadków K23) służył do rozwijania wersji i wyboru
   przełączników. Wynik końcowy potwierdzono na zbiorze spoza strojenia: 80 lig K3 i 63 przypadki
   K23 z udowodnionym minimum.
-- Maszyny: maszyna testowa (16 rdzeni / 32 wątki), serwer 24-rdzeniowy (AMD EPYC 7443P),
+- Maszyny: maszyna testowa (16 rdzeni / 32 wątki), serwer 24-rdzeniowy,
   MacBook Air M1 (colima, 4 rdzenie, 6 GB).
-- Skróty commitów i nazwy obrazów z repozytorium roboczego zostały z raportów usunięte. Surowe
+- Skróty commitów i nazwy obrazów z repozytorium roboczego zostały z raportów w tym katalogu
+  usunięte. Surowe
   dane (pliki JSON, dzienniki) nie są częścią repozytorium.

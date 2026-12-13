@@ -1,7 +1,7 @@
 # Kandydat „V6b”: V6 z `TERMINARZ_K23_OPPONENTS=0` i `TERMINARZ_K23_BYE=0`
 
 Kod bez zmian względem V6; dwa ustawienia podane jako zmienne środowiskowe w obrazie.
-Pomiar: 2026-12-13, 03:22-04:10, serwer 24-rdzeniowy (AMD EPYC 7443P), kontenery z limitami jury;
+Pomiar: 2026-12-13, 03:22-04:10, serwer 24-rdzeniowy, kontenery z limitami jury;
 dodatkowe pomiary na maszynie testowej (16 rdzeni / 32 wątki). baza = wersja bazowa (stan
 z 12 grudnia wieczorem); V4 i V6 to kolejne wersje strategii z nocy 12/13 grudnia.
 Kandydat V6b został przyjęty jako wersja końcowa (uzasadnienie: `podsumowanie.md`).

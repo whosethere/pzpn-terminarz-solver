@@ -6,7 +6,7 @@
 > `TERMINARZ_*` na jednym obrazie. Wyniki pomiarów: [pomiary/](pomiary/README.md).
 
 Porównujemy wersję V2 (gałąź robocza `wzorce-k23`) z poprzednią wersją V1 (`990af64`).
-Pierwotna wersja (bazowa, stan z 12 grudnia wieczorem) to `084f276`. Wpływ zmian na punkty i czas wymaga pomiaru.
+Pierwotna wersja (bazowa, stan z 12 grudnia wieczorem) jest na gałęzi `baza`. Wpływ zmian na punkty i czas wymaga pomiaru.
 
 ## Nowe strategie w wersji V2
 

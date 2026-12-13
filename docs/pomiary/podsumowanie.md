@@ -45,7 +45,7 @@ Argument za bazą, który przegrał: jest prostsza, a na znanych testach ma te s
 | API jury, 85 testów | 85 / 85 | nie uruchamiano | 85 / 85 `PASS`, wszystkie oceny 1,0, podgląd 195 / 195 |
 | Własne testy w chwili pomiaru | 282 / 282 | 369 / 370 (wada testu, opis w `v4_pelna_bateria.md`) | 426 / 426, wydajnościowe 13 / 13 (także z ustawieniami jak w obrazie) |
 
-Stan końcowy repozytorium to 430 testów (`pytest`) i 13 testów wydajnościowych (`pytest -m perf`).
+Stan końcowy repozytorium to 431 testów (`pytest`) i 13 testów wydajnościowych (`pytest -m perf`).
 
 Łącznie benchmark wersji końcowej to 780 przebiegów (130 testów × 3 powtórzenia przy 2 rdzeniach
 i przy 1 rdzeniu): 0 z niepełną oceną, 0 zabitych po limicie.

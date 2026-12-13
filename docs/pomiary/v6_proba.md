@@ -1,6 +1,6 @@
 # Pomiary wersji V6: szybka próba i analiza przełączników K23
 
-Pomiar: 2026-12-13, 03:05-03:20. Maszyna: serwer 24-rdzeniowy (AMD EPYC 7443P, 48 wątków),
+Pomiar: 2026-12-13, 03:05-03:20. Maszyna: serwer 24-rdzeniowy (48 wątków),
 Docker 29, kontenery z limitami jury (bez sieci, 2 rdzenie, 1 GB, UID 10000, tylko do odczytu).
 Start kontenera trwa tu ok. 2 s dłużej niż na maszynie testowej (16 rdzeni / 32 wątki), więc liczby bezwzględne są nieco gorsze;
 porównywać tylko wersje liczone tu razem. V4, V5 i V6 to kolejne wersje strategii z nocy

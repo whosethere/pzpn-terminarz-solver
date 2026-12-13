@@ -16,12 +16,13 @@ Technologia: Python 3.12, OR-Tools CP-SAT 9.15.6755, obraz Dockera `python:3.12-
 | Testy automatyczne | 195 | 195 / 195 w podglądzie API jury (85 / 85 testów PASS, wszystkie oceny warunków 1,0) |
 | K31: aplikacja operatora | 20 (jury) | `app/` |
 | K32: kod i dokumentacja | 20 (jury) | `src/terminarz/`, ten plik, `docs/` |
-| K33: testy własne | 15 (jury) | `tests/` (430 testów + 13 wydajnościowych), `tools/fuzz.py`, `tools/oracle.py` |
+| K33: testy własne | 15 (jury) | `tests/` (431 testów + 13 wydajnościowych), `tools/fuzz.py`, `tools/oracle.py` |
 | Razem | 250 | |
 
 Wersja końcowa to solver bazowy z dodanymi 12 i 13 grudnia strategiami poprawiania wyniku
 (pliki `pairs.py`, `patterns.py`, `repair_pairs.py`, `slots.py`, `venues.py`, `v5.py`, `v6.py`
-w `src/terminarz/`). Wersja bazowa jest na gałęzi `baza`.
+w `src/terminarz/`). Wersja bazowa jest na gałęzi `baza`. W raportach `docs/pomiary/` wersja
+końcowa nazywa się „kandydat V6b”.
 
 ## Szybki start
 
@@ -41,7 +42,8 @@ walidator jury; tabela na ekranie i w pliku `wyniki_mac.txt`):
 ./test_mac.sh base K3 L5     # tylko wybrane katalogi albo testy
 ```
 
-Lokalnie (Python 3.11+ i [uv](https://docs.astral.sh/uv/)):
+Lokalnie (Python 3.11 lub nowszy i [uv](https://docs.astral.sh/uv/); obraz i pomiary używają
+3.12; wersję OR-Tools 9.15.6755 przypina `uv.lock`):
 
 ```
 uv sync
@@ -55,7 +57,9 @@ TERMINARZ_K23_OPPONENTS=0 TERMINARZ_K23_BYE=0 \
 Dwa przełączniki strategii K23 są wyłączone w `Dockerfile` (`TERMINARZ_K23_OPPONENTS=0`,
 `TERMINARZ_K23_BYE=0`), bo w pomiarze `K23_OPPONENTS` pogarszał wynik. Program uruchomiony poza
 Dockerem potrzebuje tych samych zmiennych środowiskowych, żeby zachowywać się tak jak obraz.
-Aplikacja operatora (`app/server.py`) ustawia je sama.
+Aplikacja operatora (`app/server.py`) ustawia je sama. Testy własne uruchomione samym
+`uv run pytest` działają z domyślnymi wartościami przełączników (oba włączone); konfigurację
+z obrazu sprawdza polecenie z sekcji „Testy”.
 
 Opcje programu:
 
@@ -78,11 +82,17 @@ Postęp i diagnostyka idą na standardowe wyjście błędów (wiersze `[terminar
 | Solver oceniany automatycznie | `src/terminarz/`, `Dockerfile` |
 | K31: aplikacja operatora | `app/` (opis ekranów i scenariusz pokazu w 10 minut: `app/README.md`) |
 | K32: kod | `src/terminarz/` (podział na moduły niżej, w sekcji „Podział odpowiedzialności”) |
-| K32: dokumentacja | ten plik; `docs/optymalizacje.md` i `docs/v3.md`, `docs/v4.md`, `docs/v5.md`, `docs/v6.md` (strategie poprawiania i ich przełączniki); `docs/pomiary/` (notatki z pomiarów kolejnych wersji) |
+| K32: dokumentacja | ten plik; `docs/optymalizacje.md` i `docs/v3.md`, `docs/v4.md`, `docs/v5.md`, `docs/v6.md` (strategie poprawiania i ich przełączniki); `docs/pomiary/` (notatki z pomiarów kolejnych wersji); `docs/pigulka/index.html` (skrót wiedzy o rozwiązaniu: pojęcia, model, pytania i odpowiedzi) |
 | K33: testy własne | `tests/` (pytest), `tools/fuzz.py` (generator testów), `tools/oracle.py` (niezależny model kontrolny) |
-| Wyniki dla testów jawnych | `results/public/` (pliki `<test>.result.json`; tworzy je `tools/run_public.py`) |
+| Wyniki dla testów jawnych | `results/public/` (45 plików `<test>.result.json`, opis pod tabelą; tworzy je `tools/run_public.py`) |
 | Przykłady danych | `examples/` (liga 18 drużyn z położeniem klubów, zadania dodatkowe z wynikami) |
-| Materiały organizatora | `pakiet/` (karta zadania, walidator jury, testy jawne, opis API) |
+| Materiały organizatora | `pakiet/` (karta zadania, walidator jury, testy jawne, klient API) |
+
+`results/public/` zawiera po jednym pliku na test jawny: 30 terminarzy i 15 dowodów sprzeczności.
+Wartości odpowiadają wersji końcowej, np. K3_01 18 i K3_02 70 przerw, K23_01 21 i K23_02 10 zmian,
+L5_01 14 i L5_02 16 przerw. Pliki odtwarza polecenie
+`TERMINARZ_K23_OPPONENTS=0 TERMINARZ_K23_BYE=0 uv run python tools/run_public.py`, które każdy
+wynik sprawdza walidatorem jury.
 
 ## Obsługiwane reguły
 
@@ -199,6 +209,12 @@ Przykładem pełnej nowej reguły jest `travel.py` z testami w `tests/test_trave
 
 Wszystkie liczby dotyczą obrazu końcowego. „Baza” to wersja z gałęzi `baza`.
 
+Raporty, z których pochodzą te liczby: `docs/pomiary/podsumowanie.md` (wybór wersji końcowej)
+i `docs/pomiary/v6b_kandydat.md` (pełna bateria). Surowe dzienniki i zbiory lig użyte w pomiarach
+nie są w repozytorium. Bez klucza zespołu da się odtworzyć: 45 testów jawnych (`./test_mac.sh`
+albo `tools/bench_docker.py --corpus public`), testy własne oraz kampanię generatora na nowych
+danych (`tools/fuzz.py`). Wyniki na 85 testach z puli API wymagają klucza zespołu.
+
 | Pomiar | Wynik |
 | --- | --- |
 | Benchmark 130 testów (45 jawnych + 85 z puli API) w limitach jury, przy 2 rdzeniach i przy 1 rdzeniu, po 3 powtórzenia | 195,00 / 195 w obu ustawieniach; 780 przebiegów, 0 niepełnych, 0 zabitych po limicie |
@@ -216,10 +232,12 @@ Testy z puli API pobiera `tools/api.py` z kluczem zespołu; nie są częścią r
 | K3_02 przy 1 rdzeniu (cel jury 166) | 148-164 | 70-72 |
 
 Testy jury w wersji końcowej: K3_01 18, K3_02 68-70, K3_p01 20, K3_p02 68-70, K3_p03 26,
-K3_p04 30-32 przerw.
+K3_p04 30-32 przerw (testy z `_p` w nazwie pochodzą z puli API jury; nie ma ich w `pakiet/tests/`).
 
 **K23 (zmiany w sezonie).** Na 63 przypadkach z minimum udowodnionym niezależnym modelem
-wersja końcowa trafia minimum w 60 (baza w 57). Testy jury: 21, 10, 16, 10, 9 i 13 zmian.
+wersja końcowa trafia minimum w 60 (baza w 57). Testy jury (K23_01 i K23_02
+jawne oraz K23_p01-K23_p04 z puli API): 21, 10, 16, 10, 9 i 13 zmian; każdy z oceną warunku 1,0
+w API jury.
 
 **L5.** Zawsze cel jury (14 albo 16 przerw). Tam, gdzie cel to 16, wersja końcowa kończy po
 3-4 s zamiast 10-25 s. Przy 1 rdzeniu baza trafiała cel L5_p02 w 8 z 15 przebiegów, wersja
@@ -248,23 +266,32 @@ przemian, po kilka powtórzeń. Wiersze bez dopisku dotyczą eksperymentów na w
 | K23: dokładanie po jednej kolejce do najlepszej naprawy | 352 zmiany zamiast 199 na 11 trudnych przypadkach: czas schodzi na dowody, że kolejka nic nie daje | odrzucone |
 | K23: sąsiednie kolejki (poprzednia wersja) | najlepsze naprawy otwierają 2-6 kolejek odległych od wskazanych | zastąpione |
 | K23: przełącznik `K23_OPPONENTS` (wersja końcowa) | 41 przypadków po 2 razy: suma zmian 1059 wobec 1024 po wyłączeniu; ligi 20 drużyn 4/6 trafionych minimów wobec 6/6 | wyłączony w `Dockerfile` razem z `K23_BYE` |
-| K3: start od tabeli Bergera z dopasowaniem drużyn (dokładnym, CP-SAT) | start 125 przerw zamiast 210, ale wynik końcowy w granicach szumu (24 drużyny: 51-64 wobec 54-61) | odrzucone |
+| K3: start od tabeli Bergera z dopasowaniem drużyn (dokładnym, CP-SAT) | start 125 przerw zamiast 210, ale wynik końcowy w granicach szumu | odrzucone |
 | K3: poprawianie samych gospodarzy przy ustalonych parach | bez zysku | odrzucone |
 | K3: własny LNS po kolejkach (4-6 kolejek wolnych, reszta zamrożona) | gorzej w 44 z 48 przebiegów; LNS wbudowany w CP-SAT jest lepszy | odrzucone |
-| K3: oszczędny zapis przerw (1 zmienna zamiast 3) | 24 drużyny: 98 przerw zamiast 65 | odrzucone |
+| K3: oszczędny zapis przerw (1 zmienna zamiast 3) | wyraźnie gorzej | odrzucone |
 | K3: inne ustawienia solvera, dłuższe szczeble drabiny, drabina w dół | bez zysku albo gorzej | odrzucone |
 
 Te konkretne eksperymenty K3 nie dały zysku i to pozostaje prawdą. Wyciągnęliśmy z nich
 wniosek, że w K3 przy 24 drużynach wynik zależy głównie od szybkości procesora. Ten wniosek
 okazał się błędny: późniejsza kaskada „najwyżej 2 przerwy na drużynę” w modelu par zadziałała
 (w lidze 24 drużyn na dwie rundy średnio 71 przerw zamiast 113) i jest dziś strategią K3.
+Liczby w wierszach K3 tej tabeli pochodzą z wcześniejszych eksperymentów na innych danych i nie
+są porównywalne z tabelą K3 wyżej.
 
 ## Testy
 
 ```
-uv run pytest                 # 430 testów: reguły, cały program, przypadki brzegowe, testy własności
+uv run pytest                 # 431 testów: reguły, cały program, przypadki brzegowe, testy własności
 uv run pytest -m perf         # 13 testów wydajnościowych: 2 wątki, progi czasu i jakości
 ```
+
+Testy uruchamiane jak wyżej działają z domyślnymi wartościami przełączników (oba przełączniki
+K23 włączone; testy same ich nie ustawiają). Żeby sprawdzić konfigurację z obrazu, uruchom
+`TERMINARZ_K23_OPPONENTS=0 TERMINARZ_K23_BYE=0 uv run pytest`. Spodziewany wynik domyślnego
+uruchomienia: 431 zaliczonych, 13 pominiętych (znacznik `perf`). Stan końcowy repozytorium
+sprawdziliśmy z ustawieniami jak w obrazie: 431 / 431 oraz 13 / 13 testów wydajnościowych,
+a `tools/run_public.py --pin` dał 45 / 45 na testach jawnych.
 
 | Plik | Co sprawdza |
 | --- | --- |
@@ -305,7 +332,7 @@ Sprawdzenie na materiałach jury i w warunkach jury:
 ```
 TERMINARZ_K23_OPPONENTS=0 TERMINARZ_K23_BYE=0 \
     uv run python tools/run_public.py --pin                     # testy jawne + walidator jury, wyniki w results/public/
-docker build -t terminarz . && python tools/bench_docker.py --corpus public   # każdy test jawny w kontenerze z limitami jury
+docker build -t terminarz . && uv run python tools/bench_docker.py --corpus public   # każdy test jawny w kontenerze z limitami jury
 uv run python tools/api.py status                               # postęp zespołu w API jury
 uv run python tools/api.py sweep                                # wszystkie testy punktowe przez API
 ```
@@ -343,7 +370,8 @@ python tools/oracle.py --self-test                                              
 Rodzina `small` jest wyznaczona przez ziarno, o ile maszyna nie jest przeciążona. Duże ligi
 powstają z terminarza szukanego przez ograniczony czas, więc do powtórzeń na tych samych danych
 służą `--keep` i `--corpus`. Przypadki z zastrzeżeniami zapisują się w `results/fuzz/failures/`;
-każdy potwierdzony błąd dostaje test w `tests/`.
+każdy potwierdzony błąd dostaje test w `tests/`. Katalogi `results/fuzz/...` powstają przy
+uruchomieniu generatora; nie ma ich w repozytorium.
 
 ## Znane ograniczenia
 
