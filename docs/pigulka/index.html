@@ -638,7 +638,7 @@ docker run --rm --network=none --cpus=2 --memory=1g --pids-limit=128 --user 1000
   <div class="cap">Bez sieci, 2 rdzenie, 1 GB RAM, 128 procesów, UID 10000, system plików tylko do odczytu; zapis tylko w <code>/tmp</code> (64 MB) i katalogu wyniku (4 MB). Obraz: <code>python:3.12-slim</code> + <code>ortools==9.15.6755</code> (przypięta wersja), bajtkod kompilowany przy budowaniu, bo w kontenerze nie da się nic zapisać. Lokalnie: <code>uv sync && uv run solve --input … --output …</code>.</div></div>
 
   <h3>Testy pod kategorie K33 (po 3 pkt, razem 15)</h3>
-  <p class="prose mini">W każdej kategorii jury daje po punkcie za: powtarzalne uruchomienie (stałe ziarno <code>20261212</code>), sprawdzenie oczekiwanego wyniku i pokazanie konkretnego błędu, który test wykrywa. Uruchomienie: <code>uv run pytest</code> (430 testów) i <code>uv run pytest -m perf</code> (13 testów wydajności). Testy aplikacji operatora: <code>tests/test_app.py</code>.</p>
+  <p class="prose mini">W każdej kategorii jury daje po punkcie za: powtarzalne uruchomienie (stałe ziarno <code>20261212</code>), sprawdzenie oczekiwanego wyniku i pokazanie konkretnego błędu, który test wykrywa. Uruchomienie: <code>uv run pytest</code> (431 testów) i <code>uv run pytest -m perf</code> (13 testów wydajności). Testy aplikacji operatora: <code>tests/test_app.py</code>.</p>
   <div class="scroll"><table>
     <tr><th>Kategoria K33</th><th>Nasze pliki</th><th>Konkretny błąd, który test złapał</th></tr>
     <tr><td>Testy reguł</td><td><code>test_check.py</code> (każda reguła osobno + zgodność z walidatorem jury), <code>test_catalogue.py</code>, <code>test_officials.py</code>, <code>test_travel.py</code></td><td>K24: skreślone mecze wycofanej drużyny liczyły się jako zmiany</td></tr>
